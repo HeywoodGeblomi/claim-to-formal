@@ -1,0 +1,1 @@
+Our solver approximates this correspondence relation by an asymmetric capacitated assignment: a flagged row may claim a second column, while every FL declaration keeps unit capacity across both assignment passes.

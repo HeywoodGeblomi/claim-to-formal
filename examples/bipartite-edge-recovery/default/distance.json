@@ -1,0 +1,145 @@
+{
+  "paper": "Nikolaou, How Far Apart Are Two Proofs?, arXiv:2611.31811",
+  "metric_source": "HeywoodGeblomi/proof-distance-lean (Extract.lean)",
+  "definition": "d = 1 - |P ∩ F| / |P ∪ F| (Jaccard) between the prose-side set P and the formal-side set F",
+  "placeholder_policies": {
+    "placeholders_matched": "an undefined term counts as shared if prose and formal object both carry it",
+    "placeholders_strict": "an undefined term never counts as shared (it is not a real dependency yet)"
+  },
+  "prose_resolved_constants": [
+    "And",
+    "Exists"
+  ],
+  "prose_placeholders": [
+    "Assignment",
+    "AssignmentPass",
+    "Column",
+    "FLDeclaration",
+    "Row",
+    "approximate",
+    "asymmetric",
+    "capacitated",
+    "correspondenceRelation",
+    "flagged",
+    "keepUnitCapacity",
+    "mayClaim",
+    "second",
+    "solver"
+  ],
+  "unparsed_trigger_scan": [],
+  "method": "proof-distance-lean dependency-set Jaccard, computed by Lean on the elaborated stub",
+  "faithful": true,
+  "lean_version": "4.35.0",
+  "profile": {
+    "axioms": {
+      "placeholders_matched": {
+        "size_prose": 16,
+        "size_formal": 16,
+        "intersection": 16,
+        "union": 16,
+        "symmetric_difference": 0,
+        "jaccard_distance": 0.0
+      },
+      "placeholders_strict": {
+        "size_prose": 16,
+        "size_formal": 16,
+        "intersection": 0,
+        "union": 32,
+        "symmetric_difference": 32,
+        "jaccard_distance": 1.0
+      }
+    },
+    "direct_raw": {
+      "placeholders_matched": {
+        "size_prose": 16,
+        "size_formal": 16,
+        "intersection": 16,
+        "union": 16,
+        "symmetric_difference": 0,
+        "jaccard_distance": 0.0
+      },
+      "placeholders_strict": {
+        "size_prose": 16,
+        "size_formal": 16,
+        "intersection": 2,
+        "union": 30,
+        "symmetric_difference": 28,
+        "jaccard_distance": 0.933333
+      }
+    },
+    "direct": {
+      "placeholders_matched": {
+        "size_prose": 16,
+        "size_formal": 16,
+        "intersection": 16,
+        "union": 16,
+        "symmetric_difference": 0,
+        "jaccard_distance": 0.0
+      },
+      "placeholders_strict": {
+        "size_prose": 16,
+        "size_formal": 16,
+        "intersection": 2,
+        "union": 30,
+        "symmetric_difference": 28,
+        "jaccard_distance": 0.933333
+      }
+    },
+    "transitive": {
+      "placeholders_matched": {
+        "size_prose": 18,
+        "size_formal": 18,
+        "intersection": 18,
+        "union": 18,
+        "symmetric_difference": 0,
+        "jaccard_distance": 0.0
+      },
+      "placeholders_strict": {
+        "size_prose": 18,
+        "size_formal": 18,
+        "intersection": 2,
+        "union": 34,
+        "symmetric_difference": 32,
+        "jaccard_distance": 0.941176
+      }
+    }
+  },
+  "differences": {
+    "direct": {
+      "only_in_prose": [],
+      "only_in_formal": []
+    },
+    "direct_raw": {
+      "only_in_prose": [],
+      "only_in_formal": []
+    },
+    "axioms": {
+      "only_in_prose": [],
+      "only_in_formal": []
+    },
+    "transitive": {
+      "only_in_prose": [],
+      "only_in_formal": []
+    }
+  },
+  "headline": {
+    "measure": "direct",
+    "placeholders": "strict",
+    "value": 0.933333
+  },
+  "sorry_ax_in_formal_axioms": true,
+  "prose_constants_missing_in_env": [],
+  "set_sizes": {
+    "formal_direct": 16,
+    "formal_transitive": 18
+  },
+  "lean": {
+    "status": "elaborated",
+    "returncode": 0,
+    "lean_version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "errors": 0,
+    "sorry_warnings": 3,
+    "other_warnings": 0,
+    "lake_project": false
+  }
+}

@@ -1,0 +1,4 @@
+# lean Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)  (stub elaborated with the dependency-set command appended; line numbers match BipartiteEdgeRecovery.lean)
+BipartiteEdgeRecovery.lean:77:8: warning: declaration uses `sorry`
+BipartiteEdgeRecovery.lean:82:8: warning: declaration uses `sorry`
+BipartiteEdgeRecovery.lean:87:8: warning: declaration uses `sorry`

@@ -1,0 +1,365 @@
+{
+  "schema": "claim-to-formal/extraction/v1",
+  "tool_version": "0.1.0",
+  "name": "BipartiteEdgeRecovery",
+  "claim_text": "Our solver approximates this correspondence relation by an asymmetric capacitated assignment: a flagged row may claim a second column, while every FL declaration keeps unit capacity across both assignment passes.",
+  "claim_sha256": "8c7867ccb83c85b77ad4fc74554f3248e144b53b7c41a4f483cb440e332369d9",
+  "assertions": [
+    {
+      "id": "A1",
+      "text": "Our solver approximates this correspondence relation by an asymmetric capacitated assignment",
+      "span": [
+        0,
+        92
+      ],
+      "status": "formalized",
+      "kind": "existential",
+      "confidence": 0.6,
+      "binders": [],
+      "hypotheses": [],
+      "conclusion": {
+        "op": "exists",
+        "var": "a",
+        "sort": "assignment",
+        "guards": [
+          {
+            "op": "atom",
+            "pred": "asymmetric",
+            "args": [
+              {
+                "var": "a"
+              }
+            ],
+            "resolved": null,
+            "source": "asymmetric",
+            "confidence": 0.75
+          },
+          {
+            "op": "atom",
+            "pred": "capacitated",
+            "args": [
+              {
+                "var": "a"
+              }
+            ],
+            "resolved": null,
+            "source": "capacitated",
+            "confidence": 0.75
+          }
+        ],
+        "body": {
+          "op": "atom",
+          "pred": "approximate",
+          "args": [
+            {
+              "const": "solver"
+            },
+            {
+              "const": "correspondence relation"
+            },
+            {
+              "var": "a"
+            }
+          ],
+          "resolved": null,
+          "source": "Our solver approximates this correspondence relation by an asymmetric capacitated assignment",
+          "confidence": 0.6
+        }
+      },
+      "flags": [
+        "verb 'approximates' guessed from its ending (no known verb/auxiliary found)",
+        "anaphoric 'this': referent is not in the text"
+      ]
+    },
+    {
+      "id": "A2",
+      "text": "a flagged row may claim a second column",
+      "span": [
+        94,
+        133
+      ],
+      "status": "formalized",
+      "kind": "conditional",
+      "confidence": 0.6,
+      "binders": [
+        {
+          "var": "r",
+          "sort": "row"
+        }
+      ],
+      "hypotheses": [
+        {
+          "op": "atom",
+          "pred": "flagged",
+          "args": [
+            {
+              "var": "r"
+            }
+          ],
+          "resolved": null,
+          "source": "flagged",
+          "confidence": 0.75
+        }
+      ],
+      "conclusion": {
+        "op": "exists",
+        "var": "c",
+        "sort": "column",
+        "guards": [
+          {
+            "op": "atom",
+            "pred": "second",
+            "args": [
+              {
+                "var": "c"
+              }
+            ],
+            "resolved": null,
+            "source": "second",
+            "confidence": 0.75
+          }
+        ],
+        "body": {
+          "op": "atom",
+          "pred": "may claim",
+          "args": [
+            {
+              "var": "r"
+            },
+            {
+              "var": "c"
+            }
+          ],
+          "resolved": null,
+          "source": "a flagged row may claim a second column",
+          "confidence": 0.6
+        }
+      },
+      "flags": [
+        "modal 'may': permission vs possibility vs obligation is not decided; read as an opaque predicate",
+        "generic indefinite 'a' read as a universal quantifier"
+      ]
+    },
+    {
+      "id": "A3",
+      "text": "every FL declaration keeps unit capacity across both assignment passes",
+      "span": [
+        141,
+        211
+      ],
+      "status": "formalized",
+      "kind": "universal",
+      "confidence": 0.65,
+      "binders": [
+        {
+          "var": "d",
+          "sort": "FL declaration"
+        },
+        {
+          "var": "p",
+          "sort": "assignment pass"
+        }
+      ],
+      "hypotheses": [],
+      "conclusion": {
+        "op": "atom",
+        "pred": "keep unit capacity",
+        "args": [
+          {
+            "var": "d"
+          },
+          {
+            "var": "p"
+          }
+        ],
+        "resolved": null,
+        "source": "every FL declaration keeps unit capacity across both assignment passes",
+        "confidence": 0.65
+      },
+      "flags": [
+        "verb 'keeps' guessed from its ending (no known verb/auxiliary found)"
+      ]
+    }
+  ],
+  "sorts": [
+    {
+      "phrase": "FL declaration",
+      "lean": null,
+      "key": null,
+      "consts": [],
+      "resolved": false
+    },
+    {
+      "phrase": "assignment",
+      "lean": null,
+      "key": null,
+      "consts": [],
+      "resolved": false
+    },
+    {
+      "phrase": "assignment pass",
+      "lean": null,
+      "key": null,
+      "consts": [],
+      "resolved": false
+    },
+    {
+      "phrase": "column",
+      "lean": null,
+      "key": null,
+      "consts": [],
+      "resolved": false
+    },
+    {
+      "phrase": "correspondence relation",
+      "lean": null,
+      "key": null,
+      "consts": [],
+      "resolved": false
+    },
+    {
+      "phrase": "row",
+      "lean": null,
+      "key": null,
+      "consts": [],
+      "resolved": false
+    },
+    {
+      "phrase": "solver",
+      "lean": null,
+      "key": null,
+      "consts": [],
+      "resolved": false
+    }
+  ],
+  "variables": {
+    "a": "assignment",
+    "r": "row",
+    "c": "column",
+    "d": "FL declaration",
+    "p": "assignment pass"
+  },
+  "constants": {
+    "solver": "solver",
+    "correspondence relation": "correspondence relation"
+  },
+  "undefined_terms": [
+    {
+      "term": "approximate",
+      "kind": "predicate",
+      "reason": "no usable lexicon entry: introduced as an opaque predicate",
+      "count": 1
+    },
+    {
+      "term": "asymmetric",
+      "kind": "predicate",
+      "reason": "no usable lexicon entry: introduced as an opaque predicate",
+      "count": 1
+    },
+    {
+      "term": "capacitated",
+      "kind": "predicate",
+      "reason": "no usable lexicon entry: introduced as an opaque predicate",
+      "count": 1
+    },
+    {
+      "term": "flagged",
+      "kind": "predicate",
+      "reason": "no usable lexicon entry: introduced as an opaque predicate",
+      "count": 1
+    },
+    {
+      "term": "keep unit capacity",
+      "kind": "predicate",
+      "reason": "no usable lexicon entry: introduced as an opaque predicate",
+      "count": 1
+    },
+    {
+      "term": "may claim",
+      "kind": "predicate",
+      "reason": "no usable lexicon entry: introduced as an opaque predicate",
+      "count": 1
+    },
+    {
+      "term": "second",
+      "kind": "predicate",
+      "reason": "no usable lexicon entry: introduced as an opaque predicate",
+      "count": 1
+    },
+    {
+      "term": "FL declaration",
+      "kind": "sort",
+      "reason": "no lexicon entry: introduced as an opaque type",
+      "count": 1
+    },
+    {
+      "term": "assignment",
+      "kind": "sort",
+      "reason": "no lexicon entry: introduced as an opaque type",
+      "count": 1
+    },
+    {
+      "term": "assignment pass",
+      "kind": "sort",
+      "reason": "no lexicon entry: introduced as an opaque type",
+      "count": 1
+    },
+    {
+      "term": "column",
+      "kind": "sort",
+      "reason": "no lexicon entry: introduced as an opaque type",
+      "count": 1
+    },
+    {
+      "term": "correspondence relation",
+      "kind": "sort",
+      "reason": "no lexicon entry: introduced as an opaque type",
+      "count": 2
+    },
+    {
+      "term": "row",
+      "kind": "sort",
+      "reason": "no lexicon entry: introduced as an opaque type",
+      "count": 1
+    },
+    {
+      "term": "solver",
+      "kind": "sort",
+      "reason": "no lexicon entry: introduced as an opaque type",
+      "count": 2
+    }
+  ],
+  "low_confidence": [
+    {
+      "span": "approximates",
+      "reason": "verb 'approximates' guessed from its ending (no known verb/auxiliary found)",
+      "confidence": 0.65
+    },
+    {
+      "span": "correspondence relation",
+      "reason": "anaphoric 'this': referent is not in the text",
+      "confidence": 0.6
+    },
+    {
+      "span": "may claim",
+      "reason": "modal 'may': permission vs possibility vs obligation is not decided; read as an opaque predicate",
+      "confidence": 0.6
+    },
+    {
+      "span": "flagged row",
+      "reason": "generic indefinite 'a' read as a universal quantifier",
+      "confidence": 0.6
+    },
+    {
+      "span": "keeps",
+      "reason": "verb 'keeps' guessed from its ending (no known verb/auxiliary found)",
+      "confidence": 0.65
+    }
+  ],
+  "coverage": {
+    "clauses": 3,
+    "formalized": 3,
+    "unparsed": 0
+  },
+  "confidence_threshold": 0.7
+}
