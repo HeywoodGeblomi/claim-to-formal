@@ -1,0 +1,186 @@
+"""Lean 4 / Mathlib-style stub generation from an extraction.
+
+Every theorem ends in `sorry`. Every term the lexicon could not resolve is a named `axiom`
+under `<Name>.Placeholder`, with a docstring that says so. Nothing is proved here.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from . import __version__
+from . import names as nm
+
+ATOMIC = {"atom", "true"}
+
+
+class Gen:
+    def __init__(self, ex: dict[str, Any], lex: dict[str, Any], ns: str):
+        self.ex, self.lex, self.ns = ex, lex, ns
+        self.names = nm.assign(ex)
+        self.sorts = {s["phrase"]: s for s in ex["sorts"]}
+        self.vars = ex["variables"]
+        self.consts = ex["constants"]
+        self.decls: dict[str, dict[str, Any]] = {}   # lean short name -> decl info
+        self.order: list[str] = []
+
+    # -- sorts / terms -------------------------------------------------------------
+    def sort_lean(self, phrase: str) -> str:
+        s = self.sorts[phrase]
+        if s["resolved"]:
+            return s["lean"]
+        name = self.names[("sort", phrase)]
+        self.declare(name, "sort", f"Type", phrase, f"undefined term \"{phrase}\" (introduced as an opaque type)")
+        return f"Placeholder.{name}"
+
+    def term(self, t: dict[str, Any]) -> str:
+        if "var" in t:
+            return t["var"]
+        if "const" in t:
+            phrase = t["const"]
+            name = self.names[("const", phrase)]
+            self.declare(name, "const", self.sort_lean(self.consts[phrase]), phrase,
+                         f"undefined term \"{phrase}\" (definite description / possessive, introduced as an opaque constant)")
+            return f"Placeholder.{name}"
+        if "num" in t:
+            return t["num"]
+        return t["expr"]
+
+    def term_sort(self, t: dict[str, Any]) -> str:
+        if "var" in t:
+            return self.sort_lean(self.vars[t["var"]])
+        if "const" in t:
+            return self.sort_lean(self.consts[t["const"]])
+        for v in t.get("vars", []):
+            if v in self.vars:
+                return self.sort_lean(self.vars[v])
+        return "Nat"
+
+    def declare(self, name: str, kind: str, typ: str, phrase: str, why: str) -> None:
+        if name not in self.decls:
+            self.decls[name] = {"kind": kind, "type": typ, "phrase": phrase, "why": why}
+            self.order.append(name)
+
+    # -- formulas -----------------------------------------------------------------
+    def fm(self, f: dict[str, Any]) -> str:
+        op = f["op"]
+        if op == "true":
+            return "True"
+        if op == "atom":
+            return self.atom(f)
+        if op == "not":
+            inner = self.fm(f["arg"])
+            return f"¬{inner}" if f["arg"]["op"] == "atom" and " " not in inner else f"¬({inner})"
+        if op == "and":
+            return " ∧ ".join(self.paren(a) for a in f["args"])
+        if op in ("forall", "exists", "exists_unique", "none"):
+            sort = self.sort_lean(f["sort"])
+            guards = [self.fm(g) for g in f["guards"]]
+            body = self.fm(f["body"]) if f["body"]["op"] != "true" else None
+            if op == "forall":
+                inner = self.paren(f["body"])
+                for g in reversed(guards):
+                    inner = f"{g} → {inner}"
+                return f"∀ {f['var']} : {sort}, {inner}"
+            parts = [self.paren(g) for g in f["guards"]] + ([self.paren(f["body"])] if body else [])
+            inner = " ∧ ".join(parts) if parts else "True"
+            if op == "exists":
+                return f"∃ {f['var']} : {sort}, {inner}"
+            if op == "exists_unique":
+                return f"∃! {f['var']} : {sort}, {inner}"
+            return f"¬∃ {f['var']} : {sort}, {inner}"
+        raise ValueError(f"cannot render {op}")
+
+    def paren(self, f: dict[str, Any]) -> str:
+        s = self.fm(f)
+        if f["op"] == "true" or (f["op"] == "atom" and not f["resolved"]) or (f["op"] == "not" and f["arg"]["op"] == "atom"):
+            return s
+        return f"({s})"
+
+    def atom(self, f: dict[str, Any]) -> str:
+        args = f["args"]
+        if f["resolved"]:
+            rendered = [self.term(a) if ("var" in a or "num" in a) else f"({self.term(a)})" if "expr" in a else self.term(a) for a in args]
+            return f["resolved"]["lean"].format(*rendered)
+        name = self.names[("pred", f["pred"], len(args))]
+        typ = " → ".join([self.term_sort(a) for a in args] + ["Prop"])
+        self.declare(name, "pred", typ, f["pred"], f"undefined term \"{f['pred']}\" (introduced as an opaque predicate)")
+        rendered = [self.term(a) if "var" in a or "num" in a or "const" in a else f"({self.term(a)})" for a in args]
+        return " ".join([f"Placeholder.{name}"] + rendered)
+
+    # -- theorems ---------------------------------------------------------------------
+    def theorem(self, a: dict[str, Any]) -> tuple[str, str]:
+        slug = "_".join(re.findall(r"[A-Za-z0-9]+", a["text"])[:5]).lower()
+        tname = f"{a['id']}_{slug}"
+        binders = " ".join(f"({b['var']} : {self.sort_lean(b['sort'])})" for b in a["binders"])
+        hyps = " ".join(f"(h{i + 1} : {self.fm(h)})" for i, h in enumerate(a["hypotheses"]))
+        concl = self.fm(a["conclusion"])
+        sig = " ".join(x for x in (binders, hyps) if x)
+        doc = (f"/-- {a['id']} (extraction confidence {a['confidence']:.2f}). Source: \"{a['text'].replace('-/', '- /')}\" -/")
+        text = f"{doc}\ntheorem {tname}{(' ' + sig) if sig else ''} :\n    {concl} := by\n  sorry\n"
+        return tname, text
+
+
+def generate(ex: dict[str, Any], lex: dict[str, Any], ns: str = "Claim", imports: str = "Mathlib") -> dict[str, Any]:
+    g = Gen(ex, lex, ns)
+    thms, thm_text, skipped = [], [], []
+    for a in ex["assertions"]:
+        if a["status"] != "formalized":
+            skipped.append(a)
+            continue
+        tname, text = g.theorem(a)
+        thms.append({"id": a["id"], "lean_name": f"{ns}.{tname}", "source": a["text"]})
+        thm_text.append(text)
+    lines = []
+    for imp in [i.strip() for i in imports.split(",") if i.strip()]:
+        lines.append(f"import {imp}")
+    lines.append("")
+    lines.append("/-!")
+    lines.append(f"# {ns}: Lean stub generated by claim-to-formal {__version__}")
+    lines.append("")
+    lines.append(f"Prose claim (sha256 {ex['claim_sha256'][:16]}…):")
+    lines.append("")
+    lines.append(f"> {ex['claim_text'].replace('-/', '- /')}")
+    lines.append("")
+    lines.append("## What this file is")
+    lines.append("")
+    lines.append("A *stub*: each assertion extracted from the claim is stated as a `theorem` whose proof is `sorry`.")
+    lines.append("Nothing in this file is proved. Hypotheses are explicit binders.")
+    lines.append("")
+    lines.append("## Placeholders")
+    lines.append("")
+    n_ph = len(g.order)
+    lines.append(f"{n_ph} term(s) could not be resolved to existing Lean/Mathlib constants and are `axiom`s in")
+    lines.append(f"`{ns}.Placeholder` (marked `C2F PLACEHOLDER`). They are uninterpreted: a theorem about them says")
+    lines.append("nothing until a human replaces them with real definitions.")
+    if skipped:
+        lines.append("")
+        lines.append("## Not formalized")
+        lines.append("")
+        for a in skipped:
+            lines.append(f"* {a['id']}: \"{a['text'].replace('-/', '- /')}\" (no template matched)")
+    lines.append("-/")
+    lines.append("")
+    for pl in lex.get("preamble", []):
+        lines.append(pl)
+    if lex.get("preamble"):
+        lines.append("")
+    lines.append(f"namespace {ns}")
+    lines.append("")
+    lines.append("namespace Placeholder")
+    lines.append("")
+    for n in g.order:
+        d = g.decls[n]
+        kind = {"pred": "predicate", "const": "constant", "sort": "type"}[d["kind"]]
+        lines.append(f"/-- C2F PLACEHOLDER ({kind}): {d['why']}. -/")
+        lines.append(f"axiom {n} : {d['type'].replace('Placeholder.', '')}")
+        lines.append("")
+    lines.append("end Placeholder")
+    lines.append("")
+    lines.extend("\n".join(thm_text).split("\n"))
+    lines.append(f"end {ns}")
+    text = "\n".join(lines).rstrip() + "\n"
+    ph = [{"name": f"{ns}.Placeholder.{n}", "key": n, "kind": g.decls[n]["kind"], "type": g.decls[n]["type"].replace("Placeholder.", ""),
+           "term": g.decls[n]["phrase"]} for n in g.order]
+    return {"text": text, "theorems": thms, "placeholders": ph, "skipped": [a["id"] for a in skipped], "namespace": ns,
+            "imports": imports}
