@@ -1,0 +1,49 @@
+{
+  "_comment": "Default resolution lexicon. Maps prose phrases to existing Lean/Mathlib constants. Anything not listed here becomes a named placeholder. 'consts' are the constant names a phrase commits the claim to (used for the prose-side dependency set). 'sorts' restricts where a template may be used: a template is only applied when every argument's sort is in the list, otherwise the phrase falls back to a placeholder.",
+  "version": 1,
+  "sorts": {
+    "natural number": {"lean": "Nat", "consts": ["Nat"], "key": "Nat"},
+    "integer": {"lean": "Int", "consts": ["Int"], "key": "Int"},
+    "rational number": {"lean": "Rat", "consts": ["Rat"], "key": "Rat"},
+    "real number": {"lean": "Real", "consts": ["Real"], "key": "Real"},
+    "complex number": {"lean": "Complex", "consts": ["Complex"], "key": "Complex"}
+  },
+  "sort_symbols": {
+    "ℕ": "natural number", "ℤ": "integer", "ℚ": "rational number", "ℝ": "real number", "ℂ": "complex number",
+    "N": "natural number", "Z": "integer", "Q": "rational number", "R": "real number", "C": "complex number"
+  },
+  "predicates": {
+    "positive": {"lean": "0 < {0}", "consts": ["LT.lt", "OfNat.ofNat"], "sorts": ["Int", "Rat", "Real"]},
+    "negative": {"lean": "{0} < 0", "consts": ["LT.lt", "OfNat.ofNat"], "sorts": ["Int", "Rat", "Real"]},
+    "nonnegative": {"lean": "0 ≤ {0}", "consts": ["LE.le", "OfNat.ofNat"], "sorts": ["Nat", "Int", "Rat", "Real"]},
+    "even": {"lean": "Even {0}", "consts": ["Even"], "sorts": ["Nat", "Int"]},
+    "odd": {"lean": "Odd {0}", "consts": ["Odd"], "sorts": ["Nat", "Int"]},
+    "prime": {"lean": "Nat.Prime {0}", "consts": ["Nat.Prime"], "sorts": ["Nat"]},
+    "zero": {"lean": "{0} = 0", "consts": ["Eq", "OfNat.ofNat"], "sorts": ["Nat", "Int", "Rat", "Real", "Complex"]}
+  },
+  "relations": {
+    "less than or equal to": {"lean": "{0} ≤ {1}", "consts": ["LE.le"], "sorts": ["Nat", "Int", "Rat", "Real"]},
+    "less than": {"lean": "{0} < {1}", "consts": ["LT.lt"], "sorts": ["Nat", "Int", "Rat", "Real"]},
+    "greater than or equal to": {"lean": "{0} ≥ {1}", "consts": ["GE.ge"], "sorts": ["Nat", "Int", "Rat", "Real"]},
+    "greater than": {"lean": "{0} > {1}", "consts": ["GT.gt"], "sorts": ["Nat", "Int", "Rat", "Real"]},
+    "equal to": {"lean": "{0} = {1}", "consts": ["Eq"], "sorts": ["any"]},
+    "equals": {"lean": "{0} = {1}", "consts": ["Eq"], "sorts": ["any"]},
+    "divisible by": {"lean": "{1} ∣ {0}", "consts": ["Dvd.dvd"], "sorts": ["Nat", "Int"]},
+    "divides": {"lean": "{0} ∣ {1}", "consts": ["Dvd.dvd"], "sorts": ["Nat", "Int"]}
+  },
+  "symbols": {
+    "≤": "less than or equal to", "<=": "less than or equal to", "<": "less than",
+    "≥": "greater than or equal to", ">=": "greater than or equal to", ">": "greater than",
+    "=": "equal to", "≠": "not equal to", "!=": "not equal to", "∣": "divides"
+  },
+  "negated_relations": {
+    "not equal to": {"lean": "{0} ≠ {1}", "consts": ["Ne"], "sorts": ["any"]}
+  },
+  "term_ops": {"+": "HAdd.hAdd", "-": "HSub.hSub", "*": "HMul.hMul", "/": "HDiv.hDiv", "^": "HPow.hPow"},
+  "logic_consts": {
+    "and": "And", "or": "Or", "not": "Not", "iff": "Iff",
+    "exists": "Exists", "exists_unique": "ExistsUnique", "none": "Exists", "at_most_one": "Eq"
+  },
+  "preamble": [],
+  "aliases": {}
+}
