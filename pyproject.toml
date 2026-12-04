@@ -1,0 +1,17 @@
+[project]
+name = "claim-to-formal"
+version = "0.1.0"
+description = "Prose claim -> structured extraction -> Lean 4 stub -> proof-distance -> verification note. Deterministic, offline."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+claim-to-formal = "claim_to_formal.cli:main"
+
+[tool.setuptools]
+packages = ["claim_to_formal"]
+
+[tool.setuptools.package-data]
+claim_to_formal = ["lexicon.json", "lean/DepSets.lean"]
