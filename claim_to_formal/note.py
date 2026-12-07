@@ -20,7 +20,8 @@ def _lean_status(lean: dict[str, Any]) -> str:
     return f"**not run** ({(lean or {}).get('reason', 'Lean unavailable')}). These stubs have NOT been checked by Lean and must not be described as compiling."
 
 
-def render(ex: dict[str, Any], gen: dict[str, Any], dist: dict[str, Any], lean: dict[str, Any], lex_sha: str) -> str:
+def render(ex: dict[str, Any], gen: dict[str, Any], dist: dict[str, Any], lean: dict[str, Any], lex_sha: str,
+           candidates: dict[str, Any] | None = None) -> str:
     name = ex["name"]
     L: list[str] = []
     add = L.append
@@ -88,6 +89,7 @@ def render(ex: dict[str, Any], gen: dict[str, Any], dist: dict[str, Any], lean: 
     else:
         add("No placeholders: every term resolved to an existing Lean/Mathlib constant through the lexicon.")
     add("")
+    _candidates(add, candidates)
     add("## Distance between the prose and the formal object")
     add("")
     add(f"Method: {dist['method']}.")
@@ -121,13 +123,54 @@ def render(ex: dict[str, Any], gen: dict[str, Any], dist: dict[str, Any], lean: 
     if low:
         for f in low:
             add(f"   * `{f['span']}` ({f['confidence']:.2f}): {f['reason']}")
-    add("2. Replace each placeholder with a real definition (or map it to a Mathlib constant in a lexicon file) and re-run; the strict distance should fall.")
-    add("3. Prove or refute each `sorry`. Until then the claim is only *stated* formally.")
-    add("4. Check `lean_check.log` was produced by a real Lean run (this note says whether it was).")
-    add("5. Any clause listed under 'Not formalized' is outside the formal object entirely.")
+    add("2. The Mathlib candidate list, when present, is a lexical search. It is unverified until someone elaborates the name against Mathlib and checks that it says what the prose says. Do not treat a high score as a proof.")
+    add("3. Replace each placeholder with a real definition (or map it to a Mathlib constant in a lexicon file) and re-run; the strict distance should fall.")
+    add("4. Prove or refute each `sorry`. Until then the claim is only *stated* formally.")
+    add("5. Check `lean_check.log` was produced by a real Lean run (this note says whether it was).")
+    add("6. Any clause listed under 'Not formalized' is outside the formal object entirely.")
     add("")
     add(f"_lexicon sha256 {lex_sha[:16]}…_")
     return "\n".join(L) + "\n"
+
+
+def _candidates(add, candidates: dict[str, Any] | None) -> None:
+    if not candidates or candidates.get("status") == "off":
+        return
+    add("## Mathlib candidates")
+    add("")
+    add(candidates.get("status_reason") or "")
+    add("")
+    status = candidates["status"]
+    mathlib = candidates.get("mathlib") or {}
+    if status == "unverified" and mathlib.get("tag"):
+        add(f"Index: Mathlib `{mathlib['tag']}` commit `{mathlib.get('commit', '')}` "
+            f"(`{mathlib.get('lean_toolchain', '')}`), {mathlib.get('decl_count', '?')} declarations, "
+            f"roots `{mathlib.get('indexed_roots', '')}`.")
+        add(f"Method: BM25, name weight {candidates.get('name_weight')}, docstring weight {candidates.get('doc_weight')}. "
+            "Larger score is a stronger lexical match. Nothing in the table was type-checked.")
+        add("")
+    ranked = candidates.get("ranked") or []
+    if status == "index-missing":
+        add("No index file was found. Unresolved terms were left as placeholder axioms.")
+        add("")
+        return
+    if not ranked:
+        add("No indexed declaration matched this claim. Unresolved terms were left as placeholder axioms.")
+        add("")
+        return
+    add("| rank | score | declaration | kind | module |")
+    add("|---|---|---|---|---|")
+    for hit in ranked:
+        add(f"| {hit['rank']} | {hit['score']:.6f} | `{hit['name']}` | {hit['kind']} | `{hit['module']}` |")
+    add("")
+    by_concept = [c for c in (candidates.get("by_concept") or []) if c.get("ranked")]
+    if by_concept:
+        add("Per unresolved term (still a placeholder; these names are also unverified):")
+        add("")
+        for concept in by_concept:
+            names = ", ".join(f"`{h['name']}`" for h in concept["ranked"])
+            add(f"* {concept['kind']} \"{concept['concept']}\": {names}")
+        add("")
 
 
 def _statement(text: str, tname: str) -> str:

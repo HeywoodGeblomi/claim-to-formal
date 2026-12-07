@@ -1,0 +1,266 @@
+"""Parser, BM25 index, and pipeline wiring for Mathlib declaration lookup.
+
+The ranking weights are the module constants. These tests use fixtures and a
+tiny index, not LeanExplore Bench queries.
+"""
+import os
+import sqlite3
+import tempfile
+import unittest
+
+from claim_to_formal import mathlib_decls, mathlib_lookup, mathlib_text, pipeline
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHIPPED = os.path.join(ROOT, "claim_to_formal", "data", "mathlib-v4.35.0.sqlite")
+
+FIXTURE = """
+/-
+namespace Evil
+theorem ghost : True := trivial
+-/
+module
+
+theorem secret : True := trivial
+
+public theorem visible_early : True := trivial
+
+public section
+
+namespace Foo
+theorem bar (x : Nat) : x = x := rfl
+protected def baz : Nat := 0
+private theorem hidden : True := trivial
+theorem Foo.dup : True := trivial
+theorem _root_.Bar.qux : True := trivial
+end Foo
+
+namespace A.B
+/-- paired -/
+structure Pair where
+  fst : Nat
+  snd : Nat
+end A.B
+
+inductive Color where
+  | red
+  | green
+
+namespace N
+section
+theorem inside : True := trivial
+end
+mutual
+  def a : Nat := 0
+  def b : Nat := a
+end
+theorem after : True := trivial
+end N
+
+alias Foo.aliased := Foo.bar
+alias ⟨left_name, _⟩ := Foo.bar
+
+instance instNamed : True := trivial
+instance : True := trivial
+"""
+
+
+class TextTests(unittest.TestCase):
+    def test_camel_and_accents(self):
+        self.assertEqual(mathlib_text.index_tokens("hasFDerivAt"), ["has", "f", "deriv", "at"])
+        self.assertEqual(mathlib_text.index_tokens("LieSubmodule"), ["lie", "submodule"])
+        self.assertEqual(mathlib_text.index_tokens("Fréchet derivative"), ["frechet", "derivative"])
+
+    def test_query_drops_stopwords_and_keeps_order(self):
+        tokens = mathlib_text.query_tokens("The Fréchet derivative of the limit")
+        self.assertIn("frechet", tokens)
+        self.assertIn("derivative", tokens)
+        self.assertNotIn("the", tokens)
+        self.assertLess(tokens.index("frechet"), tokens.index("derivative"))
+
+
+class ParserTests(unittest.TestCase):
+    def names(self):
+        return {d["name"]: d for d in mathlib_decls.parse_source(FIXTURE, "Mathlib.Fixture")}
+
+    def test_scope_visibility_and_root(self):
+        got = self.names()
+        self.assertIn("Foo.bar", got)
+        self.assertEqual(got["Foo.bar"]["kind"], "theorem")
+        self.assertIn("Foo.baz", got)
+        self.assertNotIn("Foo.hidden", got)
+        self.assertNotIn("secret", got)
+        self.assertIn("visible_early", got)
+        self.assertNotIn("Evil.ghost", got)
+        self.assertNotIn("ghost", got)
+        # currentNamespace ++ shortName, including a repeated prefix. _root_ escapes it.
+        self.assertIn("Foo.Foo.dup", got)
+        self.assertNotIn("Foo.dup", got)
+        self.assertIn("Bar.qux", got)
+        self.assertNotIn("Foo.Bar.qux", got)
+
+    def test_structure_inductive_mutual_alias(self):
+        got = self.names()
+        self.assertEqual(got["A.B.Pair"]["doc"], "paired")
+        self.assertIn("A.B.Pair.fst", got)
+        self.assertEqual(got["A.B.Pair.fst"]["kind"], "field")
+        self.assertIn("A.B.Pair.snd", got)
+        self.assertIn("Color.red", got)
+        self.assertIn("Color.green", got)
+        self.assertEqual(got["Color.red"]["kind"], "constructor")
+        self.assertIn("N.inside", got)
+        self.assertIn("N.a", got)
+        self.assertIn("N.b", got)
+        self.assertIn("N.after", got)
+        self.assertIn("Foo.aliased", got)
+        self.assertEqual(got["Foo.aliased"]["kind"], "alias")
+        self.assertIn("left_name", got)
+        self.assertNotIn("_", got)
+        self.assertIn("instNamed", got)
+        # unnamed instance has no source-level name
+        self.assertNotIn("inst", got)
+
+
+class IndexTests(unittest.TestCase):
+    def test_bm25_ranks_docstring_over_unrelated_and_stems(self):
+        decls = [
+            {"name": "Analysis.Foo.hasFDerivAt_limit", "kind": "theorem", "module": "Mathlib.Analysis.Foo",
+             "doc": "If derivatives converge uniformly, the limit is Frechet differentiable."},
+            {"name": "Algebra.Bar.mul_comm", "kind": "theorem", "module": "Mathlib.Algebra.Bar",
+             "doc": "Multiplication of natural numbers is commutative."},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "idx.sqlite")
+            mathlib_lookup.build_index(decls, path, {"tag": "v4.35.0", "commit": "abc", "decl_count": "2"})
+            hits = mathlib_lookup.search(
+                "derivatives converge uniformly and the limit is Fréchet differentiable",
+                k=2, index_path=path)
+            self.assertGreaterEqual(len(hits), 1)
+            self.assertEqual(hits[0]["name"], "Analysis.Foo.hasFDerivAt_limit")
+            self.assertEqual(hits[0]["rank"], 1)
+            self.assertNotIn("Algebra.Bar.mul_comm", [h["name"] for h in hits[:1]])
+            both = mathlib_lookup.search(
+                "derivatives converge uniformly; multiplication is commutative",
+                k=2, index_path=path)
+            self.assertEqual([h["name"] for h in both],
+                             ["Analysis.Foo.hasFDerivAt_limit", "Algebra.Bar.mul_comm"])
+            self.assertGreater(both[0]["score"], both[1]["score"])
+            again = mathlib_lookup.search(
+                "derivatives converge uniformly and the limit is Fréchet differentiable",
+                k=2, index_path=path)
+            self.assertEqual(hits, again)
+
+    def test_missing_index_returns_no_hits(self):
+        self.assertEqual(mathlib_lookup.search("anything", index_path="/no/such/index.sqlite"), [])
+
+
+class PipelineTests(unittest.TestCase):
+    def _index(self, path):
+        mathlib_lookup.build_index([
+            {"name": "Analysis.Dummy.tendstoUniformly", "kind": "theorem",
+             "module": "Mathlib.Analysis.Dummy",
+             "doc": "uniform convergence of a sequence of functions"},
+            {"name": "Real", "kind": "def", "module": "Mathlib.Data.Real.Basic",
+             "doc": "the type of real numbers"},
+        ], path, {
+            "repo": mathlib_lookup.PIN_REPO, "tag": "v4.35.0", "commit": "abc",
+            "lean_toolchain": "leanprover/lean4:v4.35.0", "indexed_roots": "Mathlib",
+        })
+
+    def test_candidates_are_unverified_and_placeholders_remain(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            index = os.path.join(tmp, "idx.sqlite")
+            out = os.path.join(tmp, "out")
+            self._index(index)
+            res = pipeline.run(
+                "The flux capacitor converges quickly.", out, lean_mode="off",
+                mathlib_index=index, mathlib_k=2)
+            cands = res["candidates"]
+            self.assertEqual(cands["status"], "unverified")
+            self.assertIn("not elaborated", cands["status_reason"].lower())
+            self.assertEqual(cands["ranked"][0]["name"], "Analysis.Dummy.tendstoUniformly")
+            text = res["gen"]["text"]
+            self.assertIn("C2F MATHLIB CANDIDATES", text)
+            self.assertIn("status: unverified", text)
+            self.assertIn("Analysis.Dummy.tendstoUniformly", text)
+            self.assertIn("axiom convergeQuickly", text)
+            self.assertIn("C2F CANDIDATES (unverified, not elaborated):", text)
+            self.assertTrue(res["gen"]["placeholders"])
+            note = open(os.path.join(out, "VERIFICATION.md"), encoding="utf-8").read()
+            self.assertIn("Mathlib candidates", note)
+            self.assertIn("unverified", note.lower())
+            # The candidate name `Real` is a lexicon sort. It must not become a formal dependency.
+            formal = res["distance"]["differences"]["direct"]["only_in_formal"]
+            self.assertNotIn("Real", formal)
+
+    def test_index_missing_keeps_placeholders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            res = pipeline.run(
+                "The flux capacitor converges quickly.", os.path.join(tmp, "out"),
+                lean_mode="off", mathlib_index=os.path.join(tmp, "missing.sqlite"))
+            self.assertEqual(res["candidates"]["status"], "index-missing")
+            self.assertEqual(res["candidates"]["ranked"], [])
+            self.assertIn("axiom convergeQuickly", res["gen"]["text"])
+            self.assertIn("No index file was found", res["gen"]["text"])
+
+    def test_off_emits_no_candidate_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            index = os.path.join(tmp, "idx.sqlite")
+            self._index(index)
+            res = pipeline.run(
+                "The flux capacitor converges quickly.", os.path.join(tmp, "out"),
+                lean_mode="off", mathlib="off", mathlib_index=index)
+            self.assertEqual(res["candidates"]["status"], "off")
+            self.assertNotIn("status: unverified", res["gen"]["text"])
+            self.assertNotIn("Analysis.Dummy.tendstoUniformly", res["gen"]["text"])
+
+    def test_lookup_does_not_change_distance_of_a_resolved_claim(self):
+        claim = "Every natural number n is even."
+        with tempfile.TemporaryDirectory() as tmp:
+            index = os.path.join(tmp, "idx.sqlite")
+            self._index(index)
+            on = pipeline.run(claim, os.path.join(tmp, "on"), lean_mode="off", mathlib_index=index)
+            off = pipeline.run(claim, os.path.join(tmp, "off"), lean_mode="off", mathlib="off", mathlib_index=index)
+        self.assertEqual(
+            on["distance"]["profile"]["direct"]["placeholders_strict"]["jaccard_distance"],
+            off["distance"]["profile"]["direct"]["placeholders_strict"]["jaccard_distance"])
+        self.assertIn("Real", on["gen"]["text"])  # listed, not used
+        self.assertNotIn("Real", off["gen"]["text"])
+
+
+@unittest.skipUnless(os.path.isfile(SHIPPED), "shipped Mathlib index is built by scripts/build_mathlib_index.py")
+class ShippedIndexTests(unittest.TestCase):
+    def test_pin_and_known_declarations(self):
+        meta = mathlib_lookup.read_meta(SHIPPED)
+        self.assertEqual(meta["tag"], mathlib_lookup.PIN_TAG)
+        self.assertEqual(meta["commit"], mathlib_lookup.PIN_COMMIT)
+        self.assertEqual(meta["lean_toolchain"], mathlib_lookup.PIN_TOOLCHAIN)
+        self.assertEqual(meta["indexed_roots"], "Mathlib")
+        conn = sqlite3.connect(SHIPPED)
+        try:
+            for name in (
+                "Nat.succ_injective",
+                "Function.Embedding.some",
+                "Function.Embedding.toFun",
+                "Equiv.toEmbedding",
+            ):
+                row = conn.execute("SELECT name FROM decl WHERE name = ?", (name,)).fetchone()
+                self.assertIsNotNone(row, name)
+            self.assertIsNone(conn.execute("SELECT name FROM decl WHERE name = ?", ("Nat.lbp",)).fetchone())
+        finally:
+            conn.close()
+        hits = mathlib_lookup.search("Nat succ injective", k=5, index_path=SHIPPED)
+        self.assertIn("Nat.succ_injective", [h["name"] for h in hits])
+
+
+class NoNetworkTests(unittest.TestCase):
+    def test_lookup_modules_do_not_import_network_libraries(self):
+        import re
+        banned = re.compile(
+            r"^\s*(import|from)\s+(urllib|requests|http|socket|openai|anthropic|httpx|aiohttp)\b", re.M)
+        for name in ("mathlib_lookup.py", "mathlib_decls.py", "mathlib_text.py"):
+            src = open(os.path.join(ROOT, "claim_to_formal", name), encoding="utf-8").read()
+            self.assertIsNone(banned.search(src), name)
+
+
+if __name__ == "__main__":
+    unittest.main()

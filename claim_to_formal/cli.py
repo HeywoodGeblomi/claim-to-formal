@@ -17,12 +17,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--imports", default="Mathlib", help="comma-separated Lean imports for the stub (default: Mathlib)")
     ap.add_argument("--lake-project", help="directory of a Lake project that provides the imports (or set C2F_LAKE_PROJECT)")
     ap.add_argument("--lean-path", help="explicit LEAN_PATH (or set C2F_LEAN_PATH)")
+    ap.add_argument("--mathlib", choices=["auto", "off"], default="auto",
+                    help="auto: rank Mathlib declaration names from the pinned offline index; off: placeholders only")
+    ap.add_argument("--mathlib-index", help="SQLite declaration index (or set C2F_MATHLIB_INDEX)")
+    ap.add_argument("--mathlib-k", type=int, default=20, help="how many claim-level candidates to keep (1–50, default 20)")
     ap.add_argument("--version", action="version", version=__version__)
     args = ap.parse_args(argv)
     text = sys.stdin.read() if args.claim == "-" else open(args.claim, encoding="utf-8").read()
     try:
         res = pipeline.run(text, args.out, name=args.name, lexicon_path=args.lexicon, lean_mode=args.lean, imports=args.imports,
-                           lake_project=args.lake_project, lean_path=args.lean_path)
+                           lake_project=args.lake_project, lean_path=args.lean_path, mathlib=args.mathlib,
+                           mathlib_index=args.mathlib_index, mathlib_k=args.mathlib_k)
     except pipeline.LeanRequired as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -33,6 +38,15 @@ def main(argv: list[str] | None = None) -> int:
     print(f"distance      : {h['value']:.3f}  [{h['measure']}, placeholders {h['placeholders']}]" + ("" if d["faithful"] else "  LEXICAL PROXY - not the proof-distance-lean measurement"))
     for k, row in d["profile"].items():
         print(f"  {k:<11} matched {row['placeholders_matched']['jaccard_distance']:.3f}  strict {row['placeholders_strict']['jaccard_distance']:.3f}")
+    cands = res["candidates"]
+    if cands["status"] == "off":
+        mathlib_line = "off"
+    elif cands["status"] == "index-missing":
+        mathlib_line = "index missing (placeholders only; no candidates)"
+    else:
+        tag = (cands.get("mathlib") or {}).get("tag") or "?"
+        mathlib_line = f"{len(cands['ranked'])} unverified candidate(s) from Mathlib {tag} (not elaborated)"
+    print(f"mathlib       : {mathlib_line}")
     print(f"note          : {args.out}/VERIFICATION.md")
     return 0
 

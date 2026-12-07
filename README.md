@@ -11,9 +11,10 @@ One command in, a formal object plus a distance out.
 | file | what |
 |---|---|
 | `extraction.json` | the claim's assertions as structure: quantifiers, objects, hypotheses, conclusion, undefined terms, low-confidence spans |
-| `<Name>.lean` | a Lean 4 / Mathlib-style **stub**: one `theorem` per assertion, explicit hypotheses, every proof `sorry`, every unresolved term a named, marked `axiom` placeholder |
+| `<Name>.lean` | a Lean 4 / Mathlib-style **stub**: one `theorem` per assertion, explicit hypotheses, every proof `sorry`, every unresolved term a named, marked `axiom` placeholder, plus a ranked list of unverified Mathlib declaration names |
+| `mathlib_candidates.json` | the same ranked names, with scores, for the claim and for each unresolved term |
 | `distance.json` | the proof-distance profile between the prose and the formal object (axioms / direct / transitive, two placeholder policies) |
-| `VERIFICATION.md` | a plain-English note: what got formalized, what is still `sorry` or a placeholder, how to read the distance, what a human must check |
+| `VERIFICATION.md` | a plain-English note: what got formalized, what is still `sorry` or a placeholder, the Mathlib candidates, how to read the distance, what a human must check |
 | `lean_check.log` | the Lean output, when Lean was run |
 
 Deterministic and offline: no model calls, no network, no clock. Same input, same bytes out. Standard-library Python 3.10+;
@@ -44,7 +45,8 @@ python -m claim_to_formal claim.txt --out out/
 echo "Every integer n is divisible by 1." | ./c2f - --out out/
 ```
 
-Flags: `--lean auto|off|require` (default `auto`), `--imports Mathlib` (comma-separated), `--lake-project DIR` /
+Flags: `--lean auto|off|require` (default `auto`), `--mathlib auto|off` (default `auto`), `--mathlib-k N` (default 20),
+`--mathlib-index PATH` / `C2F_MATHLIB_INDEX`, `--imports Mathlib` (comma-separated), `--lake-project DIR` /
 `C2F_LAKE_PROJECT`, `--lean-path PATH` / `C2F_LEAN_PATH`; `C2F_LEAN` points at a specific `lean` binary.
 
 ### Lean
@@ -63,6 +65,26 @@ C2F_LEAN_PATH=/pkg/a/.lake/build/lib/lean:/pkg/mathlib/.lake/build/lib/lean ./c2
   proof-distance-lean measurement.
 * `--lean require`: fail unless the stub elaborated.
 * `--lean off`: never run Lean.
+
+### Mathlib declaration lookup
+
+After extraction, the tool ranks real Mathlib declaration names for the claim. The search is lexical BM25 (SQLite FTS5,
+Porter stemmer) over declaration names and docstrings. No model is called and the lookup does not use the network.
+
+The index is Mathlib **v4.35.0**, commit `56a005855ea17e0b0958f73ec801ae140b0a1679`, the tag whose `lean-toolchain` is
+`leanprover/lean4:v4.35.0`. It is built from the `Mathlib/` sources and shipped at
+`claim_to_formal/data/mathlib-v4.35.0.sqlite`. Rebuild with `scripts/build_mathlib_index.py`; the steps, the weights,
+and what the parser does not see are in [`docs/MATHLIB_LOOKUP.md`](docs/MATHLIB_LOOKUP.md).
+
+Hits are written to `mathlib_candidates.json` and into the stub as a `C2F MATHLIB CANDIDATES` comment. Every hit is
+labelled **unverified**: the name was not elaborated against Mathlib, and the theorems do not use it. Where the lexicon
+has no reading, the placeholder `axiom` stays. A candidate is a name to inspect, not a formalization of the claim. If
+the index file is missing, the run still succeeds, the note says so, and nothing is added but placeholders.
+
+```
+./c2f claim.txt --mathlib off          # skip the lookup
+./c2f claim.txt --mathlib-k 10         # how many claim-level names to keep (1–50)
+```
 
 ## Worked example
 
@@ -88,7 +110,9 @@ cd examples/bipartite-edge-recovery
   `∀ d p, BER.UnitCapacity d p`, `A2` keeps `may claim` and `second` as placeholders because their meaning is not
   settled by the text.
 * Both runs elaborate under Lean 4.35.0 + Mathlib with 0 errors and one `sorry` warning per theorem
-  (`lean_check.log`). Nothing is proved.
+  (`lean_check.log`). Nothing is proved. Those directories are the v0.1.0 transcripts, from before declaration lookup.
+  A current run adds `mathlib_candidates.json` and a `C2F MATHLIB CANDIDATES` comment. That comment is not part of the
+  dependency set, so it does not move the distance.
 
 ## Distance, in one paragraph
 
@@ -109,8 +133,13 @@ and what the number is not: [`docs/DISTANCE.md`](docs/DISTANCE.md).
 * `extraction.json`: schema `claim-to-formal/extraction/v1`; fields and formula grammar in
   [`docs/EXTRACTION.md`](docs/EXTRACTION.md). Every guess carries a `confidence`; anything below 0.7 is in
   `low_confidence`. Clauses no template matches get `"status": "unparsed"` and are *not* guessed at.
-* `<Name>.lean`: header comment (what is and is not proved), then `namespace <Name>.Placeholder` with one `axiom` per
-  unresolved term (docstring starts `C2F PLACEHOLDER`), then one `theorem` per assertion ending in `sorry`.
+* `<Name>.lean`: header comment (what is and is not proved), then a `C2F MATHLIB CANDIDATES` block when lookup ran
+  (ranked names, status `unverified`), then `namespace <Name>.Placeholder` with one `axiom` per unresolved term
+  (docstring starts `C2F PLACEHOLDER`, and may list a few unverified names for that term), then one `theorem` per
+  assertion ending in `sorry`.
+* `mathlib_candidates.json`: schema `claim-to-formal/mathlib-candidates/v1`. `status` is `unverified` (index was
+  searched; names were not elaborated), `index-missing`, or `off`. `ranked` is the claim-level list. `by_concept` is a
+  shorter list per unresolved term.
 * `distance.json`: `profile.{axioms,direct_raw,direct,transitive}.{placeholders_matched,placeholders_strict}` with
   sizes and Jaccard distance; `differences` (what is only on one side); `headline`; `faithful`; `lean`.
 * `VERIFICATION.md`: sections *The claim*, *At a glance*, *What got formalized*, *Not formalized*, *What is still `sorry` or
@@ -125,14 +154,18 @@ and what the number is not: [`docs/DISTANCE.md`](docs/DISTANCE.md).
   example. Unmatched clauses are reported, not guessed. English the templates misread is misread silently if it still
   matches a template; the low-confidence flags are the only warning.
 * **Placeholders are uninterpreted `axiom`s.** A theorem about an opaque predicate is true of every reading of it. The
-  distance (strict) is high until a human defines them.
+  distance (strict) is high until a human defines them. Mathlib candidates do not replace them.
+* **Mathlib candidates are a lexical search, not a semantic match.** They are names and docstring words from Mathlib
+  v4.35.0 (`56a005855ea17e0b0958f73ec801ae140b0a1679`), labelled unverified until elaborated. The index does not include
+  Lean core declarations that live outside `Mathlib/`, nor elaborator-generated names (`to_additive` twins, unnamed
+  instances, many automatic `mk` constructors). See [`docs/MATHLIB_LOOKUP.md`](docs/MATHLIB_LOOKUP.md).
 * **The distance cannot see extraction errors** (P and F agree about the same misreading) and **is not the paper's validated
   measure**: the paper's properties P1–P10 were not tested for the prose↔formal use. `transitive` is swamped by shared
   foundations. Do not optimise against it.
 * **Distance without Lean is a lexical proxy**, labelled as such.
 * The default lexicon is tiny (ℕ ℤ ℚ ℝ ℂ, a few predicates, `≤ < ≥ > = ≠ ∣`). Real domains need a `--lexicon`.
 * English only. Modals ("may", "can") are not interpreted; they become opaque predicates and are flagged.
-* Tested with Lean 4.35.0 / Mathlib v4.35.0 only.
+* Tested with Lean 4.35.0 / Mathlib v4.35.0 only. The declaration index is that same Mathlib tag.
 
 ## Tests
 
@@ -141,9 +174,11 @@ python -m unittest discover -s tests -t .
 C2F_TEST_LEAN=1 python -m unittest tests.test_pipeline    # also runs Lean (needs Lean + Mathlib, see above)
 ```
 
-The default run needs no Lean. It covers extraction templates and flags, stub shape (every theorem `sorry`, placeholders
+The default run needs no Lean and no network. It covers extraction templates and flags, stub shape (every theorem `sorry`, placeholders
 marked), the Jaccard arithmetic against proof-distance-lean's definition, the prose-side mapping, the Lean-less proxy label,
-determinism, and a check that the package imports no network or model library.
+determinism, the declaration parser, BM25 ranking on a tiny index, unverified candidate comments, the placeholder fallback
+when the index is missing or lookup is off, and a check that the package imports no network or model library. The shipped
+index is checked for the v4.35.0 pin and for a handful of declarations read off the Mathlib sources while writing the parser.
 
 ## Related work
 
