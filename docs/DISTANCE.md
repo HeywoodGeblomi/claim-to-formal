@@ -78,7 +78,8 @@ was done by Lean (`"faithful": true`).
 
 Without Lean the pipeline still runs, but F can only be read off the stub's text (symbols and `Placeholder.*` names). That
 is reported as `"faithful": false`, method `LEXICAL PROXY`, with only a `direct` row, and the verification note says so.
-Do not quote it as the proof-distance-lean measurement.
+Do not quote it as the proof-distance-lean measurement. The scan reads the text after `end Placeholder` and drops
+block comments, so a `C2F MATHLIB CANDIDATES` list is not a formal dependency.
 
 ## What the number is not
 

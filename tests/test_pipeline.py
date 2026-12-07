@@ -48,7 +48,7 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as out:
             p = self.run_cli(out, "--lean", "off")
             self.assertEqual(p.returncode, 0, p.stderr)
-            for f in ("extraction.json", "Claim.lean", "distance.json", "VERIFICATION.md"):
+            for f in ("extraction.json", "Claim.lean", "distance.json", "VERIFICATION.md", "mathlib_candidates.json"):
                 self.assertTrue(os.path.exists(os.path.join(out, f)), f)
             d = json.load(open(os.path.join(out, "distance.json")))
             self.assertFalse(d["faithful"])
@@ -61,7 +61,7 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
             self.run_cli(a, "--lean", "off")
             self.run_cli(b, "--lean", "off")
-            for f in ("extraction.json", "Claim.lean", "distance.json", "VERIFICATION.md"):
+            for f in ("extraction.json", "Claim.lean", "distance.json", "VERIFICATION.md", "mathlib_candidates.json"):
                 self.assertEqual(open(os.path.join(a, f), "rb").read(), open(os.path.join(b, f), "rb").read(), f)
 
     def test_require_fails_without_lean(self):

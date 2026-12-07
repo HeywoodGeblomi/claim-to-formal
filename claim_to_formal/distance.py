@@ -200,8 +200,12 @@ def measure(ex: dict[str, Any], lex: dict[str, Any], gen: dict[str, Any], lean_r
 
 def lexical_formal_set(text: str, lex: dict[str, Any], ns: str) -> tuple[set[str], set[str]]:
     """Weak fallback: scan theorem statements in the stub text for constants and placeholder names."""
-    body = text.split(f"end Placeholder", 1)[1] if "end Placeholder" in text else text
-    stmts = re.sub(r"/--.*?-/", "", body, flags=re.S).replace(":=", " ")
+    body = text.split("end Placeholder", 1)[1] if "end Placeholder" in text else text
+    # Docstrings, then block comments. The Mathlib candidate list is a block comment;
+    # it is not part of any theorem statement and must not change the proxy.
+    body = re.sub(r"/--.*?-/", " ", body, flags=re.S)
+    body = re.sub(r"/-.*?-/", " ", body, flags=re.S)
+    stmts = body.replace(":=", " ")
     real: set[str] = set()
     keys: set[str] = set(re.findall(r"Placeholder\.([A-Za-z_][A-Za-z0-9_']*)", stmts))
     sym = {"∃!": "ExistsUnique", "∧": "And", "¬": "Not", "∨": "Or", "↔": "Iff"}

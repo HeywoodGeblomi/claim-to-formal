@@ -121,7 +121,55 @@ class Gen:
         return tname, text
 
 
-def generate(ex: dict[str, Any], lex: dict[str, Any], ns: str = "Claim", imports: str = "Mathlib") -> dict[str, Any]:
+def _candidate_lines(candidates: dict[str, Any] | None) -> list[str]:
+    """File-level comment. Names here are retrieval hits, not terms in the theorems."""
+    if not candidates or candidates.get("status") == "off":
+        return []
+    status = candidates["status"]
+    lines = ["/-", "C2F MATHLIB CANDIDATES", f"status: {status}"]
+    mathlib = candidates.get("mathlib") or {}
+    if mathlib.get("tag"):
+        commit = mathlib.get("commit") or ""
+        short = commit[:12]
+        lines.append(f"mathlib: {mathlib['tag']} ({short})")
+    lines.append("Ranked by BM25 over declaration names and docstrings from the pinned Mathlib source index.")
+    lines.append("Unverified: not elaborated against Mathlib. The theorems below do not use these names.")
+    lines.append("A placeholder axiom remains where the lexicon did not resolve a term.")
+    ranked = candidates.get("ranked") or []
+    if status == "index-missing":
+        lines.append("No index file was found, so there are no candidates.")
+    elif not ranked:
+        lines.append("No indexed declaration matched this claim.")
+    else:
+        for hit in ranked:
+            # Declaration names do not contain `-/`; keep the comment well-formed if one ever does.
+            name = str(hit["name"]).replace("-/", "- /")
+            lines.append(
+                f"{hit['rank']}. {name}  score={hit['score']:.6f}  kind={hit['kind']}  module={hit['module']}"
+            )
+    lines.append("-/")
+    lines.append("")
+    return lines
+
+
+def _concept_note(candidates: dict[str, Any] | None, phrase: str) -> str:
+    if not candidates or candidates.get("status") != "unverified":
+        return ""
+    hits = []
+    for concept in candidates.get("by_concept") or []:
+        if concept.get("concept") == phrase:
+            hits = concept.get("ranked") or []
+            break
+    if not hits:
+        return " C2F CANDIDATES (unverified, not elaborated): none."
+    shown = " ; ".join(
+        f"{str(h['name']).replace('-/', '- /')} ({h['score']:.6f})" for h in hits
+    )
+    return f" C2F CANDIDATES (unverified, not elaborated): {shown}."
+
+
+def generate(ex: dict[str, Any], lex: dict[str, Any], ns: str = "Claim", imports: str = "Mathlib",
+             candidates: dict[str, Any] | None = None) -> dict[str, Any]:
     g = Gen(ex, lex, ns)
     thms, thm_text, skipped = [], [], []
     for a in ex["assertions"]:
@@ -153,6 +201,8 @@ def generate(ex: dict[str, Any], lex: dict[str, Any], ns: str = "Claim", imports
     lines.append(f"{n_ph} term(s) could not be resolved to existing Lean/Mathlib constants and are `axiom`s in")
     lines.append(f"`{ns}.Placeholder` (marked `C2F PLACEHOLDER`). They are uninterpreted: a theorem about them says")
     lines.append("nothing until a human replaces them with real definitions.")
+    lines.append("A `C2F MATHLIB CANDIDATES` comment, when present, lists unverified retrieval hits from a pinned")
+    lines.append("Mathlib index. Those names are not elaborated and are not used by the theorems.")
     if skipped:
         lines.append("")
         lines.append("## Not formalized")
@@ -161,6 +211,7 @@ def generate(ex: dict[str, Any], lex: dict[str, Any], ns: str = "Claim", imports
             lines.append(f"* {a['id']}: \"{a['text'].replace('-/', '- /')}\" (no template matched)")
     lines.append("-/")
     lines.append("")
+    lines.extend(_candidate_lines(candidates))
     for pl in lex.get("preamble", []):
         lines.append(pl)
     if lex.get("preamble"):
@@ -172,7 +223,8 @@ def generate(ex: dict[str, Any], lex: dict[str, Any], ns: str = "Claim", imports
     for n in g.order:
         d = g.decls[n]
         kind = {"pred": "predicate", "const": "constant", "sort": "type"}[d["kind"]]
-        lines.append(f"/-- C2F PLACEHOLDER ({kind}): {d['why']}. -/")
+        note = _concept_note(candidates, d["phrase"])
+        lines.append(f"/-- C2F PLACEHOLDER ({kind}): {d['why']}.{note} -/")
         lines.append(f"axiom {n} : {d['type'].replace('Placeholder.', '')}")
         lines.append("")
     lines.append("end Placeholder")

@@ -1,0 +1,132 @@
+# Mathlib declaration lookup
+
+claim-to-formal turns unresolved prose into placeholder `axiom`s. This step also
+names real Mathlib declarations the claim might be talking about. It does not
+prove the claim, and it does not replace the placeholders.
+
+## Pin
+
+| | |
+|---|---|
+| Repository | https://github.com/leanprover-community/mathlib4 |
+| Tag | `v4.35.0` |
+| Commit | `56a005855ea17e0b0958f73ec801ae140b0a1679` |
+| `lean-toolchain` | `leanprover/lean4:v4.35.0` (same as this repo's `lean-toolchain`) |
+| Indexed tree | `Mathlib/**/*.lean` only |
+| Shipped index | `claim_to_formal/data/mathlib-v4.35.0.sqlite` |
+
+The commit is the tag object returned by the GitHub git refs API for `v4.35.0`.
+The checkout's `lean-toolchain` file was checked before the index was built.
+
+## Rebuild
+
+```
+curl -L -o mathlib-v4.35.0.tar.gz \
+    https://github.com/leanprover-community/mathlib4/archive/refs/tags/v4.35.0.tar.gz
+tar -xzf mathlib-v4.35.0.tar.gz
+python scripts/build_mathlib_index.py mathlib4-4.35.0
+```
+
+The script refuses a tree whose `lean-toolchain` is not `leanprover/lean4:v4.35.0`.
+It also refuses to write the index if a fixed list of declarations, read off the
+v4.35.0 sources while the parser was written, is missing, or if two `private`
+declarations (`Nat.lbp`, `Nat.choose_le_middle_of_le_half_left`) leak in.
+That list is not a benchmark. Runtime lookup never downloads anything.
+
+## What is indexed
+
+A source parser walks each file with comments and strings blanked, tracks
+`namespace` / `section` / `end` the way Lean 4.35's command elaborator does
+(`addScopes`: one scope frame per name component; `end A.B` pops that many
+frames when the headers match), and records a declaration as
+`currentNamespace ++ shortName`, unless the name starts with `_root_.`.
+
+In a `module` file a declaration is kept only when it is in a `public` section
+or marked `public`, and it is dropped when marked `private` or `local`. Kinds
+kept: `theorem`, `lemma`, `def`, `abbrev`, `axiom`, `opaque`, `structure`,
+`class`, `inductive`, named `instance`, `alias`, structure/class fields, and
+inductive constructors written with `|` or `name ::`.
+
+The docstring immediately above a declaration (the `/-- ... -/` comment, with
+only attributes between them) is stored, truncated, and indexed.
+
+Not indexed, on purpose:
+
+* Lean core / Init / Prelude. Those sources are not in the Mathlib tree. Many
+  `Nat.*` lemmas now live there.
+* Names the elaborator creates and that do not occur as syntax: `to_additive`
+  siblings, unnamed instances, most automatic structure `mk` constructors,
+  derived instances.
+* `Archive/` and `Counterexamples/`.
+* Declarations inside `example`, and notation / macro / syntax commands.
+
+A name in the index is a name that occurs in the pinned sources. It has not
+been checked by elaborating this environment.
+
+## Search
+
+SQLite FTS5, tokenizer `porter unicode61`. Each declaration is two fields:
+
+* `search_name`, weight **5**: the fully qualified name, split on `.`, `_`,
+  and camelCase (`hasFDerivAt` → `has`, `f`, `deriv`, `at`).
+* `search_doc`, weight **1**: the docstring (first 1200 characters) plus the
+  module path with the leading `Mathlib.` removed.
+
+Accents are stripped before indexing and before the query (`Fréchet` and
+`frechet` meet). Porter stemming is left to FTS5, so `derivatives` and
+`derivative` share a stem. The query is an OR of the distinct content tokens
+of the claim, in first-seen order, capped at 64. Tokens of length 1 and a
+fixed English stopword list (including the FTS operators `AND` / `OR` / `NOT`
+/ `NEAR`) are dropped. Stopwords and the two weights were chosen as ordinary
+retrieval defaults. They were not fitted to LeanExplore Bench, and not to the
+held-out 20 queries in particular.
+
+The score reported to users is `-bm25(...)`, so a larger score is a stronger
+lexical match. Ties break by fully qualified name, so the order is
+deterministic.
+
+The claim-level list is the ranking (`--mathlib-k`, default 20, at most 50).
+Each unresolved term is also searched on its own and up to 5 names are
+attached to that placeholder. The placeholder `axiom` is still what the
+theorem uses.
+
+## Honesty
+
+`mathlib_candidates.json` uses schema `claim-to-formal/mathlib-candidates/v1`.
+
+| `status` | meaning |
+|---|---|
+| `unverified` | the index was searched; names were **not** elaborated against Mathlib |
+| `index-missing` | no index file; ranked list empty; placeholders only |
+| `off` | `--mathlib off` |
+
+`unverified` is the status whenever the tool itself found the names. Matching
+an entry in this index is not elaboration, and it is not a claim that the
+declaration states the prose. The verification note says the same thing. The
+candidate comment is ignored by the lexical distance proxy (it is stripped
+with other block comments, and the claim-level list sits before
+`end Placeholder`).
+
+## Dev rows
+
+Weights and the parser were not adjusted against the held-out 20, and they
+were not adjusted after the sanity check below either.
+
+The check used other natural-language rows of LeanExplore Bench
+(`queries/test.jsonl` at Hugging Face commit `b57a1b2d`, `bucket == "natural language"`),
+file order, skipping every id in the held-out 20. That is the next five rows:
+
+| id | form |
+|---|---|
+| `07f9f60a10db` | prose+names |
+| `08191c9b3748` | prose |
+| `084bc21cf8fb` | prose |
+| `0872a1499d6b` | prose+names |
+| `089265236bbb` | prose |
+
+Expected answers for these rows were not read and were not used to change the
+ranker. The check was only that the top names were about the same subject as
+the sentence (Hopf algebra, functor arguments, generalized eigenspaces, right
+exact functors) rather than empty or unrelated. One prose query about a
+product measure on finite types was pulled toward iterated wreath products by
+the shared words "product" and "iterated"; that miss was left as is.

@@ -76,6 +76,15 @@ class MeasureWithFakeLeanTests(unittest.TestCase):
         self.assertIn("LEXICAL PROXY", m["method"])
         self.assertEqual(m["profile"]["direct"]["placeholders_matched"]["jaccard_distance"], 0.0)
 
+    def test_block_comment_after_placeholders_is_not_a_dependency(self):
+        r = extract("Every natural number n is even.", LEX)
+        gen = lean_gen.generate(r, LEX)
+        gen = dict(gen)
+        gen["text"] = gen["text"].replace("end Placeholder\n", "end Placeholder\n\n/- Real -/\n", 1)
+        m = distance.measure(r, LEX, gen, {"status": "not-run", "reason": "test"})
+        self.assertEqual(m["profile"]["direct"]["placeholders_matched"]["jaccard_distance"], 0.0)
+        self.assertNotIn("Real", m["differences"]["direct"]["only_in_formal"])
+
 
 if __name__ == "__main__":
     unittest.main()
