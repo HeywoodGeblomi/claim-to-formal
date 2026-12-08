@@ -76,11 +76,16 @@ The index is Mathlib **v4.35.0**, commit `56a005855ea17e0b0958f73ec801ae140b0a16
 `claim_to_formal/data/mathlib-v4.35.0.sqlite`. Rebuild with `scripts/build_mathlib_index.py`; the steps, the weights,
 and what the parser does not see are in [`docs/MATHLIB_LOOKUP.md`](docs/MATHLIB_LOOKUP.md).
 
-The index has three BM25 columns. Declaration names are weight 5. Docstrings are weight 1. The type
+The index has four BM25 columns. Declaration names are weight 5. Docstrings are weight 1. The type
 signature (the statement to the right of the colon, with parameters and `[...]` instance arguments removed)
 is a third column, also weight 1, so binder boilerplate does not outrank a name. A structure or class
 additionally carries the names of the fields declared in its `where` block. `extends` parents are not
-elaborated, so inherited fields are not copied.
+elaborated, so inherited fields are not copied. A fourth column, also weight 1, is used only when a
+declaration's own docstring is empty: it copies docstring text from the definitions named in that
+declaration's header (parameters included) and from the type of a section variable the header mentions.
+The names are resolved from the pinned sources. No synonyms are invented. `cmpUsing_eq_eq` carries the
+docstring of `cmpUsing`. A `yonedaEquiv` lemma in `CategoryTheory.GrothendieckTopology` carries the
+docstrings of `Sheaf` and of `GrothendieckTopology`.
 
 A small abbreviation table, taken only from Mathlib's naming guide, expands the query before stopwords
 are removed. `multiplication` adds `mul`, `product` adds `prod`, `injective` adds `inj`, and the guide's
