@@ -179,6 +179,23 @@ candidate comment is ignored by the lexical distance proxy (it is stripped
 with other block comments, and the claim-level list sits before
 `end Placeholder`).
 
+A single candidate is marked `resolution=verified` only when `C2F_TEST_LEAN=1`
+and `#check <name>` succeeds after `import Mathlib` on Lean 4.35.0 (the pin
+in `lean-toolchain`). The check uses `C2F_LAKE_PROJECT` or `C2F_LEAN_PATH` /
+`LEAN_PATH` the same way the distance step does. Without the flag, or if
+`lean` or Mathlib is missing, or if the Lean version is not 4.35.0, the
+candidate stays `unverified`. Resolving a name does not mean the declaration
+states the prose.
+
+To run the check locally you need Lean 4.35.0 and Mathlib v4.35.0:
+
+```
+elan toolchain install leanprover/lean4:v4.35.0
+# Lake project with require mathlib from git ".../mathlib4" @ "v4.35.0"
+lake exe cache get
+C2F_TEST_LEAN=1 C2F_LAKE_PROJECT=/path/to/that/project ./c2f claim.txt --out out/
+```
+
 ## Dev rows
 
 Weights and the parser were not adjusted against the held-out 20, and they

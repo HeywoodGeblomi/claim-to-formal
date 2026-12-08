@@ -6,7 +6,8 @@ import json
 import os
 from typing import Any
 
-from . import __version__, distance, extract as ex_mod, lean_gen, lean_runner, lexicon, mathlib_lookup, names as nm, note
+from . import (__version__, distance, extract as ex_mod, lean_gen, lean_runner, lexicon, mathlib_lookup, names as nm,
+               note, verify_candidates)
 
 
 class LeanRequired(RuntimeError):
@@ -33,6 +34,7 @@ def run(claim_text: str, out_dir: str, *, name: str = "Claim", lexicon_path: str
         extraction["claim_text"], mathlib_lookup.concepts_from_extraction(extraction),
         k=mathlib_k, index_path=mathlib_index, enabled=mathlib != "off",
         use_signature=use_signature, use_naming=use_naming)
+    candidates = verify_candidates.annotate(candidates, lean=lean, lake_project=lake_project, lean_path=lean_path)
     gen = lean_gen.generate(extraction, lex, ns=name, imports=imports, candidates=candidates)
     names = nm.assign(extraction)
     prose = distance.prose_sets(extraction, lex, names)

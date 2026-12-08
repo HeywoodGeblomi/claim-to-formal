@@ -102,7 +102,12 @@ the index file is missing, the run still succeeds, the note says so, and nothing
 ```
 ./c2f claim.txt --mathlib off          # skip the lookup
 ./c2f claim.txt --mathlib-k 10         # how many claim-level names to keep (1–50)
+C2F_TEST_LEAN=1 C2F_LAKE_PROJECT=/path/to/mathlib-v4.35.0 ./c2f claim.txt
 ```
+
+`C2F_TEST_LEAN=1` asks Lean 4.35.0 to `#check` each candidate after `import Mathlib`.
+A name is `resolution=verified` only when that check succeeds. Otherwise it stays
+unverified. See [`docs/MATHLIB_LOOKUP.md`](docs/MATHLIB_LOOKUP.md).
 
 ## Worked example
 
