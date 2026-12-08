@@ -76,6 +76,19 @@ The index is Mathlib **v4.35.0**, commit `56a005855ea17e0b0958f73ec801ae140b0a16
 `claim_to_formal/data/mathlib-v4.35.0.sqlite`. Rebuild with `scripts/build_mathlib_index.py`; the steps, the weights,
 and what the parser does not see are in [`docs/MATHLIB_LOOKUP.md`](docs/MATHLIB_LOOKUP.md).
 
+The index has three BM25 columns. Declaration names are weight 5. Docstrings are weight 1. The type
+signature (the statement to the right of the colon, with parameters and `[...]` instance arguments removed)
+is a third column, also weight 1, so binder boilerplate does not outrank a name. A structure or class
+additionally carries the names of the fields declared in its `where` block. `extends` parents are not
+elaborated, so inherited fields are not copied.
+
+A small abbreviation table, taken only from Mathlib's naming guide, expands the query before stopwords
+are removed. `multiplication` adds `mul`, `product` adds `prod`, `injective` adds `inj`, and the guide's
+glosses `bounded exists` / `bounded forall` add `bex` / `ball`. Those atoms are ordinary query tokens, so
+a match in the name column scores at the name weight. The guide does not define `cmp`, `dite`, `Comm`, or
+`Hom` as those English words, so those pairs are not in the table. Sources and the weight are in
+[`docs/MATHLIB_LOOKUP.md`](docs/MATHLIB_LOOKUP.md).
+
 Hits are written to `mathlib_candidates.json` and into the stub as a `C2F MATHLIB CANDIDATES` comment. Every hit is
 labelled **unverified**: the name was not elaborated against Mathlib, and the theorems do not use it. Where the lexicon
 has no reading, the placeholder `axiom` stays. A candidate is a name to inspect, not a formalization of the claim. If

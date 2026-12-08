@@ -20,7 +20,8 @@ def _dump(obj: Any) -> str:
 def run(claim_text: str, out_dir: str, *, name: str = "Claim", lexicon_path: str | None = None, lean_mode: str = "auto",
         imports: str = "Mathlib", lean: str | None = None, lake_project: str | None = None,
         lean_path: str | None = None, mathlib: str = "auto", mathlib_index: str | None = None,
-        mathlib_k: int = mathlib_lookup.DEFAULT_K) -> dict[str, Any]:
+        mathlib_k: int = mathlib_lookup.DEFAULT_K, use_signature: bool = True,
+        use_naming: bool = True) -> dict[str, Any]:
     if lean_mode not in ("auto", "off", "require"):
         raise ValueError("lean_mode must be auto|off|require")
     if mathlib not in ("auto", "off"):
@@ -30,7 +31,8 @@ def run(claim_text: str, out_dir: str, *, name: str = "Claim", lexicon_path: str
     extraction = ex_mod.extract(claim_text, lex, name=name)
     candidates = mathlib_lookup.lookup_claim(
         extraction["claim_text"], mathlib_lookup.concepts_from_extraction(extraction),
-        k=mathlib_k, index_path=mathlib_index, enabled=mathlib != "off")
+        k=mathlib_k, index_path=mathlib_index, enabled=mathlib != "off",
+        use_signature=use_signature, use_naming=use_naming)
     gen = lean_gen.generate(extraction, lex, ns=name, imports=imports, candidates=candidates)
     names = nm.assign(extraction)
     prose = distance.prose_sets(extraction, lex, names)

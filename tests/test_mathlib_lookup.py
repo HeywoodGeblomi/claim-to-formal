@@ -8,7 +8,7 @@ import sqlite3
 import tempfile
 import unittest
 
-from claim_to_formal import mathlib_decls, mathlib_lookup, mathlib_text, pipeline
+from claim_to_formal import mathlib_decls, mathlib_lookup, mathlib_text, naming, pipeline
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHIPPED = os.path.join(ROOT, "claim_to_formal", "data", "mathlib-v4.35.0.sqlite")
@@ -139,8 +139,8 @@ class IndexTests(unittest.TestCase):
             self.assertEqual(hits[0]["rank"], 1)
             self.assertNotIn("Algebra.Bar.mul_comm", [h["name"] for h in hits[:1]])
             both = mathlib_lookup.search(
-                "derivatives converge uniformly; multiplication is commutative",
-                k=2, index_path=path)
+                "derivatives converge uniformly and the operation is commutative",
+                k=2, index_path=path, use_naming=False)
             self.assertEqual([h["name"] for h in both],
                              ["Analysis.Foo.hasFDerivAt_limit", "Algebra.Bar.mul_comm"])
             self.assertGreater(both[0]["score"], both[1]["score"])
@@ -250,6 +250,89 @@ class ShippedIndexTests(unittest.TestCase):
             conn.close()
         hits = mathlib_lookup.search("Nat succ injective", k=5, index_path=SHIPPED)
         self.assertIn("Nat.succ_injective", [h["name"] for h in hits])
+
+
+class SignatureTests(unittest.TestCase):
+    def test_binders_left_of_colon_are_dropped(self):
+        got = mathlib_decls.statement_text(
+            "(a b : α) [DecidableRel lt] : cmpUsing lt a b = Ordering.eq ↔ ¬ lt a b")
+        self.assertEqual(got, "cmpUsing lt a b = Ordering.eq ↔ ¬ lt a b")
+        self.assertNotIn("DecidableRel", got)
+
+    def test_structure_carries_declared_field_names(self):
+        src = """
+module
+public section
+namespace LieRinehartAlgebra
+structure Hom (σ : A) (L₁ L₂ : Type) [LieRing L₁] extends Parent where
+  map_smul_apply' (a : A) (x : L₁) : toLieHom (a • x) = σ a • toLieHom x
+  apply_lie' (a : A) (x : L₁) : σ a = a
+end LieRinehartAlgebra
+"""
+        by_name = {d["name"]: d for d in mathlib_decls.parse_source(src, "Mathlib.Fixture")}
+        sig = by_name["LieRinehartAlgebra.Hom"]["signature"]
+        self.assertIn("map_smul_apply'", sig)
+        self.assertIn("apply_lie'", sig)
+        self.assertIn("Parent", sig)
+        self.assertNotIn("LieRing", sig)
+
+
+class NamingTests(unittest.TestCase):
+    def test_phrase_is_seen_before_stopwords_and_adds_a_name_atom(self):
+        tokens = mathlib_text.query_tokens("bounded exists in the type")
+        self.assertIn("bex", tokens)
+        self.assertNotIn("the", tokens)
+        # "if then else" is visible to the matcher; dite is not in the guide, so it is not added.
+        raw = mathlib_text.index_tokens("dependent if-then-else")
+        self.assertIn("if", raw)
+        self.assertIn("else", raw)
+        self.assertNotIn("dite", mathlib_text.query_tokens("dependent if-then-else"))
+
+    def test_multiplication_is_a_name_weight_hit(self):
+        decls = [
+            {"name": "Bar.mul_comm", "kind": "theorem", "module": "Mathlib.Algebra.Bar",
+             "doc": "", "signature": ""},
+            {"name": "Bar.other", "kind": "theorem", "module": "Mathlib.Algebra.Bar",
+             "doc": "multiplication is commutative", "signature": ""},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "idx.sqlite")
+            mathlib_lookup.build_index(decls, path, {"tag": "v4.35.0", "commit": "abc"})
+            named = mathlib_lookup.search("multiplication", k=2, index_path=path)
+            plain = mathlib_lookup.search("multiplication", k=2, index_path=path, use_naming=False)
+            self.assertEqual(named[0]["name"], "Bar.mul_comm")
+            self.assertEqual(plain[0]["name"], "Bar.other")
+
+    def test_signature_column_is_optional(self):
+        decls = [
+            {"name": "Analysis.Foo.lim", "kind": "theorem", "module": "Mathlib.Analysis.Foo",
+             "doc": "", "signature": "the limit is frechet differentiable"},
+            {"name": "Algebra.Bar.mul_comm", "kind": "theorem", "module": "Mathlib.Algebra.Bar",
+             "doc": "multiplication is commutative", "signature": ""},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "idx.sqlite")
+            mathlib_lookup.build_index(decls, path, {"tag": "v4.35.0", "commit": "abc"})
+            query = "frechet differentiable limit"
+            on = mathlib_lookup.search(query, k=2, index_path=path, use_naming=False)
+            off = mathlib_lookup.search(query, k=2, index_path=path, use_signature=False, use_naming=False)
+            self.assertEqual(on[0]["name"], "Analysis.Foo.lim")
+            self.assertTrue(off == [] or off[0]["name"] != "Analysis.Foo.lim")
+
+    def test_table_cites_the_naming_guide_and_skips_undocumented_pairs(self):
+        self.assertTrue(naming.SOURCE_COMMIT)
+        self.assertIn("naming.md", naming.SOURCE_URL)
+        atoms = {row[1][0] for row in naming.EXPANSIONS}
+        self.assertIn("mul", atoms)
+        self.assertIn("prod", atoms)
+        self.assertIn("inj", atoms)
+        self.assertIn("bex", atoms)
+        cites = " ".join(row[2] for row in naming.EXPANSIONS)
+        self.assertIn("Algebra", cites)
+        # Not in the naming guide, so not invented for the held-out queries.
+        self.assertNotIn("dite", atoms)
+        self.assertNotIn("cmp", atoms)
+        self.assertNotIn("hom", atoms)
 
 
 class NoNetworkTests(unittest.TestCase):

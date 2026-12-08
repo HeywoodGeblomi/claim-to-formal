@@ -287,6 +287,146 @@ def _header_ctors(rest: str) -> list[str]:
     return _CTORS.findall(after)
 
 
+_SIG_LIMIT = 500
+
+
+def _cut_header(text: str) -> str:
+    """Drop the proof and the `where` field block. Binders' internal `:=` stay."""
+    depth = 0
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c in "({[":
+            depth += 1
+        elif c in ")}]" and depth:
+            depth -= 1
+        elif depth == 0 and (text.startswith(":=", i) or text.startswith("where", i)):
+            return text[:i]
+        i += 1
+    return text
+
+
+def _skip_group(text: str, i: int) -> int:
+    """Advance past the bracket group that starts at `i`, including nested groups."""
+    close_for = {"(": ")", "{": "}", "[": "]"}
+    if i >= len(text) or text[i] not in close_for:
+        return i + 1
+    stack = [close_for[text[i]]]
+    i += 1
+    n = len(text)
+    while i < n and stack:
+        c = text[i]
+        if c in close_for:
+            stack.append(close_for[c])
+        elif c == stack[-1]:
+            stack.pop()
+        i += 1
+    return i
+
+
+def _strip_instance_groups(text: str) -> str:
+    """Remove `[...]` typeclass arguments so repeated instances do not pile up."""
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        if text[i] == "[":
+            i = _skip_group(text, i)
+            out.append(" ")
+            continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
+
+
+def statement_text(after_name: str) -> str:
+    """Type to the right of the declaration colon, without left-of-colon binders.
+
+    Mathlib's style guide puts parameters and instance hypotheses to the left of
+    the colon (contribute/style.md, "Hypotheses Left of Colon"). Those groups,
+    and any remaining `[...]` instance arguments, are dropped. The text that
+    stays is the statement. `extends` clauses on structures are kept: they name
+    the parent, which is part of the declaration rather than a proof binder.
+    """
+    text = _cut_header(after_name)
+    extends = ""
+    marked = re.search(r"\bextends\b", text)
+    if marked:
+        extends = text[marked.end():].strip()
+        text = text[:marked.start()]
+    i = 0
+    n = len(text)
+    conclusion = ""
+    while i < n:
+        while i < n and text[i].isspace():
+            i += 1
+        if i >= n:
+            break
+        if text.startswith(".{", i):
+            i = _skip_group(text, i + 1)
+            continue
+        if text[i] in "({[":
+            i = _skip_group(text, i)
+            continue
+        if text[i] == ":":
+            conclusion = text[i + 1:]
+            break
+        break
+    body = _strip_instance_groups(conclusion + (" " + extends if extends else ""))
+    body = re.sub(r"\s+", " ", body).strip()
+    return body[:_SIG_LIMIT]
+
+
+def _header_blob(lines: list[str], start: int, mutual_depth: int) -> str:
+    """Declaration header only, stopping at `:=` or `where` so proofs are not copied."""
+    nxt = _next_command(lines, start, mutual_depth)
+    parts: list[str] = []
+    depth = 0
+    for j in range(start, nxt):
+        line = lines[j].strip()
+        if not line:
+            continue
+        kept: list[str] = []
+        i = 0
+        n = len(line)
+        while i < n:
+            c = line[i]
+            if c in "({[":
+                depth += 1
+                kept.append(c)
+                i += 1
+                continue
+            if c in ")}]" and depth:
+                depth -= 1
+                kept.append(c)
+                i += 1
+                continue
+            if depth == 0 and line.startswith(":=", i):
+                parts.append("".join(kept))
+                return " ".join(parts)
+            if depth == 0 and line.startswith("where", i) and (i == 0 or not line[i - 1].isalnum()):
+                parts.append("".join(kept))
+                return " ".join(parts)
+            kept.append(c)
+            i += 1
+        parts.append(line)
+    return " ".join(parts)
+
+
+def signature_of_command(lines: list[str], start: int, mutual_depth: int) -> str:
+    blob = _cut_header(_header_blob(lines, start, mutual_depth))
+    parsed = _parse_header(blob)
+    if not parsed:
+        return ""
+    _mods, _kw, rest = parsed
+    rest = _skip_priority(rest)
+    name = _decl_name(rest) or ""
+    if name and rest.startswith(name):
+        rest = rest[len(name):]
+    return statement_text(rest)
+
+
 def _qualify(ns: str, name: str) -> str:
     if name.startswith("_root_."):
         return name[len("_root_."):]
@@ -374,8 +514,9 @@ def _next_command(lines: list[str], start: int, mutual_depth: int) -> int:
 def parse_source(src: str, module: str) -> list[dict[str, str]]:
     """Public declarations in one Lean source string.
 
-    Each item is ``{"name", "kind", "module", "doc"}``. ``doc`` is a single
-    line, truncated, and may be empty.
+    Each item is ``{"name", "kind", "module", "doc", "signature"}``. ``doc`` is a
+    single line, truncated, and may be empty. ``signature`` is the statement
+    text (and, for a structure or class, its declared field names).
     """
     blanked, docs = _blank(src)
     lines = blanked.split("\n")
@@ -387,12 +528,13 @@ def parse_source(src: str, module: str) -> list[dict[str, str]]:
     i = 0
     n = len(lines)
 
-    def add(short: str, kind: str, doc: str, mods: set[str]) -> str | None:
+    def add(short: str, kind: str, doc: str, mods: set[str], signature: str = "") -> dict[str, str] | None:
         if not short or not _referenceable(mods, is_module=is_module, in_public=_in_public(stack, is_module)):
             return None
         full = _qualify(_current_ns(stack), short)
-        decls.append({"name": full, "kind": kind, "module": module, "doc": doc})
-        return full
+        decl = {"name": full, "kind": kind, "module": module, "doc": doc, "signature": signature}
+        decls.append(decl)
+        return decl
 
     while i < n:
         raw = lines[i]
@@ -428,15 +570,18 @@ def parse_source(src: str, module: str) -> list[dict[str, str]]:
             pass
         elif kw in _DECL_KINDS:
             doc = _doc_before(lines, docs, i)
+            sig = signature_of_command(lines, i, mutual_depth) if kw != "alias" else ""
             full = None
+            parent = None
             if kw == "alias":
                 for short in _alias_names(rest):
                     add(short, "alias", doc, mods)
             else:
                 short = _decl_name(rest)
                 if short:
-                    full = add(short, kw, doc, mods)
-            if kw in _PARENT_KINDS and full:
+                    parent = add(short, kw, doc, mods, sig)
+                    full = parent["name"] if parent else None
+            if kw in _PARENT_KINDS and full and parent is not None:
                 seen = set()
                 for ctor in _header_ctors(rest):
                     if ctor not in seen and ctor not in _NOT_A_FIELD:
@@ -447,6 +592,7 @@ def parse_source(src: str, module: str) -> list[dict[str, str]]:
                         })
                 nxt = _next_command(lines, i, mutual_depth)
                 base_indent: int | None = None
+                field_names: list[str] = []
                 for j in range(i + 1, nxt):
                     line = lines[j]
                     custom = _CUSTOM_CTOR.match(line)
@@ -483,10 +629,15 @@ def parse_source(src: str, module: str) -> list[dict[str, str]]:
                         base_indent = ind
                     if ind != base_indent:
                         continue
+                    field_names.append(fname)
                     decls.append({
                         "name": f"{full}.{fname}", "kind": "field",
                         "module": module, "doc": _doc_before(lines, docs, j),
+                        "signature": statement_text(lines[j][fm.end("name"):]),
                     })
+                if field_names and kw in ("structure", "class"):
+                    parent["signature"] = (parent.get("signature") or "")
+                    parent["signature"] = (parent["signature"] + " " + " ".join(field_names)).strip()
                 i = nxt
                 continue
         i += 1
