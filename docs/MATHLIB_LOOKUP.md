@@ -65,30 +65,12 @@ been checked by elaborating this environment.
 
 ## Search
 
-SQLite FTS5, tokenizer `porter unicode61`. Each declaration is four fields:
+SQLite FTS5, tokenizer `porter unicode61`. Each declaration is two fields:
 
 * `search_name`, weight **5**: the fully qualified name, split on `.`, `_`,
   and camelCase (`hasFDerivAt` → `has`, `f`, `deriv`, `at`).
 * `search_doc`, weight **1**: the docstring (first 1200 characters) plus the
   module path with the leading `Mathlib.` removed.
-* `search_ref`, weight **1** (not above the docstring): when a declaration's
-  own docstring is empty, tokens from the docstrings of definitions it names.
-  The names are read from the declaration header, including parameters to the
-  left of the colon, so a binder such as `(F : Sheaf J (Type v))` is visible.
-  A section variable is included too: `variable (J : GrothendieckTopology C)`
-  contributes `GrothendieckTopology` when the header mentions `J`. Only `def`,
-  `abbrev`, `structure`, `class` and `inductive` contribute. A dotted name must
-  match a fully qualified name. A bare name is used when exactly one such
-  declaration has that final component, or when exactly one of several shares a
-  strictly longer namespace prefix with the referrer. Otherwise the name is
-  skipped. At most eight referenced docstrings are copied, joined and cut at
-  1500 characters. Nothing is paraphrased: the text is the referenced
-  docstring. `cmpUsing_eq_eq` therefore carries the docstring of `cmpUsing`,
-  and `CategoryTheory.GrothendieckTopology.yonedaEquiv_symm_map` carries the
-  docstring of `CategoryTheory.Sheaf` and of `GrothendieckTopology`. A
-  declaration that already has a docstring gets an empty `search_ref`.
-  Declaration names keep non-ASCII letters, so `Sheaf.ΓNatIsoLim` is not stored
-  as `Sheaf` and does not replace the `abbrev Sheaf` docstring.
 * `search_sig`, weight **1** (the same as the docstring, not higher): the
   type signature. Parameters and instance arguments to the left of the colon
   are dropped, following the style guide's preference for hypotheses left of
@@ -105,14 +87,6 @@ Name weight 5 and docstring weight 1 are unchanged. The signature weight was
 re-checked on the dev split in `eval/DEV_SPLIT.md` (seed `20261208`, 40
 natural-language rows, disjoint from the held-out ids). Among 0, 0.25, 0.5
 and 1, hit@5 was highest at 1 (15/40), so the weight stays **1**.
-
-The referenced-docstring weight was chosen on that same split after the
-signature weight was frozen, with the signature weight held at 1. The signature
-sweep was not re-run after declaration names were changed to keep non-ASCII
-letters. Among 0, 0.25, 0.5 and 1, hit@5 was highest at 1 (16/40) and hit@20
-was also highest at 1 (24/40), so the weight is **1**, equal to the docstring
-weight. A weight of 0 on this four-column index still leaves `search_ref` in
-the FTS schema, so it is not a replay of an index without that column.
 
 Accents are stripped before indexing and before the query (`Fréchet` and
 `frechet` meet). Porter stemming is left to FTS5, so `derivatives` and

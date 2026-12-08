@@ -235,7 +235,6 @@ class ShippedIndexTests(unittest.TestCase):
         self.assertEqual(meta["commit"], mathlib_lookup.PIN_COMMIT)
         self.assertEqual(meta["lean_toolchain"], mathlib_lookup.PIN_TOOLCHAIN)
         self.assertEqual(meta["indexed_roots"], "Mathlib")
-        self.assertEqual(meta["ref_weight"], "1.0")
         conn = sqlite3.connect(SHIPPED)
         try:
             for name in (
@@ -247,15 +246,9 @@ class ShippedIndexTests(unittest.TestCase):
                 row = conn.execute("SELECT name FROM decl WHERE name = ?", (name,)).fetchone()
                 self.assertIsNotNone(row, name)
             self.assertIsNone(conn.execute("SELECT name FROM decl WHERE name = ?", ("Nat.lbp",)).fetchone())
-            borrowed = conn.execute(
-                "SELECT d.name FROM decl_fts JOIN decl d ON d.id = decl_fts.rowid "
-                "WHERE d.name = 'cmpUsing_eq_eq' AND decl_fts MATCH ?",
-                ('search_ref : "incomparable"',),
-            ).fetchone()
-            self.assertEqual(borrowed[0], "cmpUsing_eq_eq")
         finally:
             conn.close()
-        hits = mathlib_lookup.search("Nat succ injective", k=10, index_path=SHIPPED)
+        hits = mathlib_lookup.search("Nat succ injective", k=5, index_path=SHIPPED)
         self.assertIn("Nat.succ_injective", [h["name"] for h in hits])
 
 
@@ -340,68 +333,6 @@ class NamingTests(unittest.TestCase):
         self.assertNotIn("dite", atoms)
         self.assertNotIn("cmp", atoms)
         self.assertNotIn("hom", atoms)
-
-
-class ReferencedDocTests(unittest.TestCase):
-    def test_empty_docstring_borrows_the_referenced_definition(self):
-        decls = [
-            {"name": "cmpUsing", "kind": "def", "module": "Mathlib.Data.Ordering.Basic",
-             "doc": "Lift a decidable relation to an Ordering.", "signature": "", "header": ""},
-            {"name": "cmpUsing_eq_eq", "kind": "theorem", "module": "Mathlib.Data.Ordering.Lemmas",
-             "doc": "", "signature": "cmpUsing lt a b = Ordering.eq",
-             "header": "(a b : α) : cmpUsing lt a b = Ordering.eq"},
-            {"name": "Other.cmpUsing", "kind": "def", "module": "Mathlib.Other",
-             "doc": "A different cmpUsing that must not win.", "signature": "", "header": ""},
-        ]
-        mathlib_lookup.attach_referenced_docs(decls)
-        self.assertIn("decidable relation", decls[1]["ref_doc"])
-        self.assertNotIn("different cmpUsing", decls[1]["ref_doc"])
-        self.assertEqual(decls[0]["ref_doc"], "")
-
-    def test_section_variable_and_unicode_name_keep_the_real_definition(self):
-        src = """
-namespace CategoryTheory
-
-/-- The category of sheaves on a Grothendieck topology. -/
-abbrev Sheaf := Nat
-
-/-- A set of sieves on each object. -/
-structure GrothendieckTopology where
-  sieves : Nat
-
-variable (J : GrothendieckTopology)
-
-lemma yonedaEquiv_symm_map (F : Sheaf) : J.yoneda = true := by trivial
-
-noncomputable def Sheaf.ΓNatIsoLim : Nat := 0
-end CategoryTheory
-"""
-        decls = mathlib_decls.parse_source(src, "Mathlib.CategoryTheory.Sites.Subcanonical")
-        by_name = {d["name"]: d for d in decls}
-        self.assertEqual(by_name["CategoryTheory.Sheaf"]["kind"], "abbrev")
-        self.assertIn("category of sheaves", by_name["CategoryTheory.Sheaf"]["doc"])
-        self.assertIn("CategoryTheory.Sheaf.ΓNatIsoLim", by_name)
-        lemma = by_name["CategoryTheory.yonedaEquiv_symm_map"]
-        self.assertEqual(lemma["var_types"].get("J"), "GrothendieckTopology")
-        mathlib_lookup.attach_referenced_docs(decls)
-        self.assertIn("category of sheaves", lemma["ref_doc"])
-        self.assertIn("set of sieves", lemma["ref_doc"])
-
-    def test_ref_column_can_be_turned_off(self):
-        decls = [
-            {"name": "cmpUsing", "kind": "def", "module": "Mathlib.Data.Ordering.Basic",
-             "doc": "Lift a decidable relation to an Ordering.", "signature": "", "header": ""},
-            {"name": "cmpUsing_eq_eq", "kind": "theorem", "module": "Mathlib.Data.Ordering.Lemmas",
-             "doc": "", "signature": "a = b", "header": "(a b : α) : cmpUsing lt a b = Ordering.eq"},
-        ]
-        with tempfile.TemporaryDirectory() as tmp:
-            path = os.path.join(tmp, "idx.sqlite")
-            mathlib_lookup.build_index(decls, path, {"tag": "v4.35.0", "commit": "abc"})
-            query = "decidable relation"
-            on = mathlib_lookup.search(query, k=2, index_path=path, use_naming=False, ref_weight=1.0)
-            off = mathlib_lookup.search(query, k=2, index_path=path, use_naming=False, use_ref=False)
-            self.assertIn("cmpUsing_eq_eq", [h["name"] for h in on])
-            self.assertNotIn("cmpUsing_eq_eq", [h["name"] for h in off])
 
 
 class NoNetworkTests(unittest.TestCase):

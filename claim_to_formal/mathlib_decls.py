@@ -31,11 +31,10 @@ _KEYWORD = re.compile(
     r"namespace|section|end|mutual|module|example)\b\s*(.*)$",
     re.S,
 )
-# Lean names include non-ASCII letters (`Sheaf.Γ`). Stopping at `Γ` would record
-# that declaration as `Sheaf` and overwrite the real `abbrev Sheaf`.
-_NAME = r"(?:[^\W\d_]|_)(?:[^\W\d_]|[0-9_]|')*"
-_IDENT = re.compile(rf"(?:_root_\.)?(?:{_NAME}\.)*{_NAME}")
-_DOTTED = re.compile(rf"{_NAME}(?:\.{_NAME})*")
+_IDENT = re.compile(
+    r"(?:_root_\.)?(?:[A-Za-z_][A-Za-z0-9_']*\.)*[A-Za-z_][A-Za-z0-9_']*"
+)
+_DOTTED = re.compile(r"[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*")
 _FIELD = re.compile(
     r"^(?P<indent>[ \t]+)(?P<mods>(?:protected[ \t]+|private[ \t]+|public[ \t]+)*)"
     r"\[?(?P<name>[A-Za-z_][A-Za-z0-9_']*)[ \t]*(?::|\(|\{|\[)"
@@ -251,91 +250,6 @@ def _skip_priority(s: str) -> str:
     return s
 
 
-def _first_ident(text: str) -> str | None:
-    m = _IDENT.search(text or "")
-    return m.group(0) if m else None
-
-
-def _binder_vars(text: str) -> dict[str, str]:
-    """Map names introduced by a `variable` command to the head constant of their type.
-
-    `(J : GrothendieckTopology C)` records ``J → GrothendieckTopology``. Instance
-    binders in `[...]` have no name in the statement, so they are skipped.
-    ``Type``, ``Sort`` and ``Prop`` are not definition names.
-    """
-    s = text.strip()
-    if s.startswith("variable"):
-        s = s[len("variable"):]
-    out: dict[str, str] = {}
-    i = 0
-    n = len(s)
-    while i < n:
-        while i < n and s[i].isspace():
-            i += 1
-        if i >= n or s[i] not in "({[":
-            if i < n:
-                i += 1
-            continue
-        opener = s[i]
-        closer = {"(": ")", "{": "}", "[": "]"}[opener]
-        depth = 0
-        k = i
-        while k < n:
-            if s[k] == opener:
-                depth += 1
-            elif s[k] == closer:
-                depth -= 1
-                if depth == 0:
-                    k += 1
-                    break
-            k += 1
-        inner = s[i + 1:k - 1]
-        i = k
-        if opener == "[":
-            continue
-        depth = 0
-        colon = -1
-        for p, ch in enumerate(inner):
-            if ch in "({[":
-                depth += 1
-            elif ch in ")}]":
-                depth = max(0, depth - 1)
-            elif ch == ":" and depth == 0:
-                nxt = inner[p + 1:p + 2]
-                if nxt == "=":
-                    continue
-                colon = p
-                break
-        if colon < 0:
-            continue
-        head = _first_ident(inner[colon + 1:])
-        if not head or head.split(".")[-1] in ("Type", "Sort", "Prop"):
-            continue
-        for nm in re.findall(rf"{_NAME}", inner[:colon]):
-            out[nm] = head
-    return out
-
-
-def _variable_span(lines: list[str], start: int) -> tuple[str, int]:
-    """The `variable` command plus indented continuation lines, and the next line index."""
-    parts = [lines[start].strip()]
-    base = len(lines[start]) - len(lines[start].lstrip())
-    j = start + 1
-    n = len(lines)
-    while j < n:
-        raw = lines[j]
-        if not raw.strip():
-            j += 1
-            continue
-        indent = len(raw) - len(raw.lstrip())
-        if indent > base:
-            parts.append(raw.strip())
-            j += 1
-            continue
-        break
-    return " ".join(parts), j
-
-
 def _decl_name(rest: str) -> str | None:
     s = _skip_priority(rest)
     if not s or s[0] in ":[({«":
@@ -500,23 +414,17 @@ def _header_blob(lines: list[str], start: int, mutual_depth: int) -> str:
     return " ".join(parts)
 
 
-def signature_of_command(lines: list[str], start: int, mutual_depth: int) -> tuple[str, str]:
-    """Return ``(raw header after the name, statement with binders stripped)``.
-
-    The raw header still contains the parameter list, so a later pass can see
-    definition names that occur only as binder types (for example `Sheaf`).
-    """
+def signature_of_command(lines: list[str], start: int, mutual_depth: int) -> str:
     blob = _cut_header(_header_blob(lines, start, mutual_depth))
     parsed = _parse_header(blob)
     if not parsed:
-        return "", ""
+        return ""
     _mods, _kw, rest = parsed
     rest = _skip_priority(rest)
     name = _decl_name(rest) or ""
     if name and rest.startswith(name):
         rest = rest[len(name):]
-    raw = re.sub(r"\s+", " ", rest).strip()[:800]
-    return raw, statement_text(rest)
+    return statement_text(rest)
 
 
 def _qualify(ns: str, name: str) -> str:
@@ -595,8 +503,6 @@ def _next_command(lines: list[str], start: int, mutual_depth: int) -> int:
             k += 1
             continue
         indent = len(raw) - len(content)
-        if content.startswith("variable"):
-            return k
         if indent == 0 and content.startswith("@["):
             return k
         if _classify(raw, prev_attr=False, mutual_depth=mutual_depth):
@@ -619,31 +525,14 @@ def parse_source(src: str, module: str) -> list[dict[str, str]]:
     is_module = False
     mutual_depth = 0
     prev_attr = False
-    # var_frames[0] is the file. Each later frame belongs to one scope on `stack`.
-    var_frames: list[dict[str, str]] = [{}]
     i = 0
     n = len(lines)
 
-    def sync_vars() -> None:
-        target = len(stack) + 1
-        while len(var_frames) < target:
-            var_frames.append({})
-        if len(var_frames) > target:
-            del var_frames[target:]
-
-    def merged_vars() -> dict[str, str]:
-        merged: dict[str, str] = {}
-        for frame in var_frames:
-            merged.update(frame)
-        return merged
-
-    def add(short: str, kind: str, doc: str, mods: set[str], signature: str = "",
-            header: str = "") -> dict[str, str] | None:
+    def add(short: str, kind: str, doc: str, mods: set[str], signature: str = "") -> dict[str, str] | None:
         if not short or not _referenceable(mods, is_module=is_module, in_public=_in_public(stack, is_module)):
             return None
         full = _qualify(_current_ns(stack), short)
-        decl = {"name": full, "kind": kind, "module": module, "doc": doc,
-                "signature": signature, "header": header, "var_types": merged_vars()}
+        decl = {"name": full, "kind": kind, "module": module, "doc": doc, "signature": signature}
         decls.append(decl)
         return decl
 
@@ -652,11 +541,6 @@ def parse_source(src: str, module: str) -> list[dict[str, str]]:
         content = raw.lstrip()
         if not content:
             i += 1
-            continue
-        if content.startswith("variable"):
-            blob, i = _variable_span(lines, i)
-            var_frames[-1].update(_binder_vars(blob))
-            prev_attr = False
             continue
         parsed = _classify(raw, prev_attr=prev_attr, mutual_depth=mutual_depth)
         if not parsed:
@@ -673,10 +557,8 @@ def parse_source(src: str, module: str) -> list[dict[str, str]]:
             parts = _dotted(rest)
             if parts:
                 _push(stack, "namespace", parts, False, is_module)
-                sync_vars()
         elif kw == "section":
             _push(stack, "section", _dotted(rest), "public" in mods, is_module)
-            sync_vars()
         elif kw == "end":
             parts = _dotted(rest)
             name = ".".join(parts) if parts else None
@@ -684,12 +566,11 @@ def parse_source(src: str, module: str) -> list[dict[str, str]]:
                 mutual_depth -= 1
             else:
                 _pop_end(stack, name)
-                sync_vars()
         elif kw == "example":
             pass
         elif kw in _DECL_KINDS:
             doc = _doc_before(lines, docs, i)
-            raw_header, sig = signature_of_command(lines, i, mutual_depth) if kw != "alias" else ("", "")
+            sig = signature_of_command(lines, i, mutual_depth) if kw != "alias" else ""
             full = None
             parent = None
             if kw == "alias":
@@ -698,7 +579,7 @@ def parse_source(src: str, module: str) -> list[dict[str, str]]:
             else:
                 short = _decl_name(rest)
                 if short:
-                    parent = add(short, kw, doc, mods, sig, raw_header)
+                    parent = add(short, kw, doc, mods, sig)
                     full = parent["name"] if parent else None
             if kw in _PARENT_KINDS and full and parent is not None:
                 seen = set()
