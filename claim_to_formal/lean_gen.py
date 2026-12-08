@@ -120,6 +120,34 @@ class Gen:
         text = f"{doc}\ntheorem {tname}{(' ' + sig) if sig else ''} :\n    {concl} := by\n  sorry\n"
         return tname, text
 
+    def candidate_stub(self, a: dict[str, Any], candidates: dict[str, Any] | None) -> tuple[str, str]:
+        """A theorem that only carries lookup hits when no template matched.
+
+        The conclusion is ``True``. The docstring is labelled ``C2F CANDIDATES ONLY``
+        and lists the claim-level candidates. It is not a formalization of the clause.
+        """
+        tname = f"{a['id']}_candidates_only"
+        ranked = []
+        if candidates and candidates.get("status") == "unverified":
+            ranked = list(candidates.get("ranked") or [])
+        if ranked:
+            shown = " ; ".join(str(hit["name"]).replace("-/", "- /") for hit in ranked)
+        elif not candidates or candidates.get("status") == "off":
+            shown = "lookup off"
+        elif candidates.get("status") == "index-missing":
+            shown = "no index"
+        else:
+            shown = "none"
+        src = a["text"].replace("-/", "- /")
+        doc = (
+            f"/-- {a['id']} C2F CANDIDATES ONLY (no template matched). "
+            f"This theorem is not a formalization of the clause. "
+            f"Lookup candidates (unverified, not elaborated): {shown}. "
+            f"Source: \"{src}\" -/"
+        )
+        text = f"{doc}\ntheorem {tname} :\n    True := by\n  sorry\n"
+        return tname, text
+
 
 def _candidate_lines(candidates: dict[str, Any] | None) -> list[str]:
     """File-level comment. Names here are retrieval hits, not terms in the theorems."""
@@ -175,6 +203,12 @@ def generate(ex: dict[str, Any], lex: dict[str, Any], ns: str = "Claim", imports
     for a in ex["assertions"]:
         if a["status"] != "formalized":
             skipped.append(a)
+            tname, text = g.candidate_stub(a, candidates)
+            thms.append({
+                "id": a["id"], "lean_name": f"{ns}.{tname}", "source": a["text"],
+                "candidates_only": True,
+            })
+            thm_text.append(text)
             continue
         tname, text = g.theorem(a)
         thms.append({"id": a["id"], "lean_name": f"{ns}.{tname}", "source": a["text"]})
@@ -206,6 +240,10 @@ def generate(ex: dict[str, Any], lex: dict[str, Any], ns: str = "Claim", imports
     if skipped:
         lines.append("")
         lines.append("## Not formalized")
+        lines.append("")
+        lines.append("No template matched the clauses below. Each one still has a theorem labelled")
+        lines.append("`C2F CANDIDATES ONLY`. Its statement is `True` and its docstring lists the lookup")
+        lines.append("candidates. That theorem is not a formalization of the clause.")
         lines.append("")
         for a in skipped:
             lines.append(f"* {a['id']}: \"{a['text'].replace('-/', '- /')}\" (no template matched)")

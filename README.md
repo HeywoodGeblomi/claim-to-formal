@@ -151,10 +151,13 @@ and what the number is not: [`docs/DISTANCE.md`](docs/DISTANCE.md).
 * `extraction.json`: schema `claim-to-formal/extraction/v1`; fields and formula grammar in
   [`docs/EXTRACTION.md`](docs/EXTRACTION.md). Every guess carries a `confidence`; anything below 0.7 is in
   `low_confidence`. Clauses no template matches get `"status": "unparsed"` and are *not* guessed at.
+  The Lean file still contains a theorem for that clause, labelled `C2F CANDIDATES ONLY`, whose statement
+  is `True` and whose docstring lists the lookup candidates. That theorem is not a formalization.
 * `<Name>.lean`: header comment (what is and is not proved), then a `C2F MATHLIB CANDIDATES` block when lookup ran
   (ranked names, status `unverified`), then `namespace <Name>.Placeholder` with one `axiom` per unresolved term
   (docstring starts `C2F PLACEHOLDER`, and may list a few unverified names for that term), then one `theorem` per
-  assertion ending in `sorry`.
+  formalized assertion ending in `sorry`. An unparsed assertion gets `theorem <id>_candidates_only : True := by sorry`
+  with the label `C2F CANDIDATES ONLY` and the lookup names in the docstring.
 * `mathlib_candidates.json`: schema `claim-to-formal/mathlib-candidates/v1`. `status` is `unverified` (index was
   searched; names were not elaborated), `index-missing`, or `off`. `ranked` is the claim-level list. `by_concept` is a
   shorter list per unresolved term.

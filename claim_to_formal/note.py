@@ -69,7 +69,7 @@ def render(ex: dict[str, Any], gen: dict[str, Any], dist: dict[str, Any], lean: 
     if cov["unparsed"]:
         add("## Not formalized")
         add("")
-        add("No template matched these clauses. They are *not* in the Lean stub. (Any known concept in them is still counted on the prose side of the distance, so dropping them is not free.)")
+        add("No template matched these clauses, so they were not formalized. Each one still has a theorem labelled `C2F CANDIDATES ONLY`: the statement is `True`, and the docstring lists the lookup candidates. That theorem is not a reading of the clause. Any known concept in the clause is still counted on the prose side of the distance.")
         add("")
         for a in ex["assertions"]:
             if a["status"] == "unparsed":

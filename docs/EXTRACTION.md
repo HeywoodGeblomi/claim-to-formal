@@ -23,7 +23,7 @@ anything under `0.7` is listed in `low_confidence`.
 | `a < b`, `=`, `≠`, `≤`, `≥`, `∣` | lexicon relation | undeclared variable: opaque type, 0.5, flagged |
 | `N greater than 2 …` (relation phrase inside the subject) | extra hypothesis on the quantified variable | |
 | `…: …`, `…; …`, `…, while …`, `…, but …` | separate clauses (the colon's lead-in is its own assertion) | |
-| `at most one`, anything unmatched | **not formalized** (`unparsed`), reported, never guessed | |
+| `at most one`, anything unmatched | **not formalized** (`unparsed`), reported, never guessed. The Lean file still gets a theorem labelled `C2F CANDIDATES ONLY` whose statement is `True` and whose docstring lists the lookup candidates | |
 
 Noun phrases: the head is the last word; adjectival modifiers (suffixes `-ed -ive -al -ic -ous …`, hyphenated words, a
 short ordinal/quantity list) become unary predicates on the variable; other leading words and acronyms (`FL declaration`)
