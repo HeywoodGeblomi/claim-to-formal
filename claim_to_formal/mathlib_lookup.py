@@ -28,8 +28,11 @@ PIN_ROOTS = "Mathlib"
 NAME_WEIGHT = 5.0
 DOC_WEIGHT = 1.0
 # Equal to the docstring, not above it. Binders left of the colon and `[...]`
-# instance arguments are stripped before this column is filled, so the weight
-# applies to the statement rather than to repeated typeclass boilerplate.
+# instance arguments are stripped before this column is filled. The value 1.0
+# is the dev-split choice in eval/dev_nl.json: among 0, 0.25, 0.5 and 1, hit@5
+# was highest at 1 (15/40). hit@20 tied with 0.5 at 22/40, and hit@5 broke the
+# tie. Name weight 5 and docstring weight 1 were not changed. The held-out 20
+# were not used.
 SIG_WEIGHT = 1.0
 DEFAULT_K = 20
 CONCEPT_K = 5
@@ -165,7 +168,8 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
 
 
 def search(query: str, *, k: int = DEFAULT_K, index_path: str | None = None,
-           use_signature: bool = True, use_naming: bool = True) -> list[dict[str, Any]]:
+           use_signature: bool = True, use_naming: bool = True,
+           sig_weight: float | None = None) -> list[dict[str, Any]]:
     """Ranked hits. ``score`` is ``-bm25`` so larger is better. Empty if nothing matches.
 
     ``use_signature=False`` and ``use_naming=False`` is the previous index behaviour
@@ -179,7 +183,7 @@ def search(query: str, *, k: int = DEFAULT_K, index_path: str | None = None,
         return []
     if use_signature:
         match = " OR ".join('"' + tok + '"' for tok in tokens)
-        weights = (NAME_WEIGHT, DOC_WEIGHT, SIG_WEIGHT)
+        weights = (NAME_WEIGHT, DOC_WEIGHT, SIG_WEIGHT if sig_weight is None else sig_weight)
     else:
         # Restrict the match to the name and docstring columns. The signature
         # weight is also zero, so a rebuilt index still reproduces the old ranking.

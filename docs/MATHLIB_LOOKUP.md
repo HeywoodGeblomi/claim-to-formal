@@ -83,7 +83,10 @@ SQLite FTS5, tokenizer `porter unicode61`. Each declaration is two fields:
   which are the fields in its `where` block. `anchor` is a separate definition,
   not a field of `Hom`, so it is not copied onto the structure.
 
-Name weight 5 and docstring weight 1 are unchanged from the first index.
+Name weight 5 and docstring weight 1 are unchanged. The signature weight was
+re-checked on the dev split in `eval/DEV_SPLIT.md` (seed `20261208`, 40
+natural-language rows, disjoint from the held-out ids). Among 0, 0.25, 0.5
+and 1, hit@5 was highest at 1 (15/40), so the weight stays **1**.
 
 Accents are stripped before indexing and before the query (`Fréchet` and
 `frechet` meet). Porter stemming is left to FTS5, so `derivatives` and

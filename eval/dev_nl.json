@@ -1,0 +1,619 @@
+{
+ "source": "https://huggingface.co/datasets/project-numina/lean-explore-bench",
+ "file": "queries/test.jsonl",
+ "hf_commit": "b57a1b2d03d9f1b6737fe1893299ac6b2d5c1962",
+ "bucket": "natural language",
+ "rule": "Sort natural-language rows by id. Drop every id in excluded_ids (the held-out selected20 ids). Draw 40 rows with random.Random(20261208).sample, then sort the draw by id.",
+ "seed": 20261208,
+ "size": 40,
+ "pool_size": 620,
+ "metric": "hit@5: fraction of dev rows where any expected declaration name is in the top 5. Tiebreak hit@20. If those tie, pick the smaller weight.",
+ "weights_swept": [
+  0,
+  0.25,
+  0.5,
+  1
+ ],
+ "fixed": {
+  "name_weight": 5,
+  "doc_weight": 1
+ },
+ "excluded_ids": [
+  "0004c4d3b4a9",
+  "0056fe17bea9",
+  "00f720d15be9",
+  "0170744218c1",
+  "01bc959537e6",
+  "0216b7923de1",
+  "02f21caa4ab2",
+  "0313d0ca3827",
+  "0398b99f64aa",
+  "03abced993df",
+  "044089e7a8a1",
+  "049f9e380e29",
+  "054ee61a7645",
+  "05c90f105e4b",
+  "05fa2ae7ee1f",
+  "065ebe0fb665",
+  "066656b9c7d8",
+  "068efc58ac70",
+  "069e0fb062d6",
+  "06a6ed1a2468"
+ ],
+ "ids": [
+  "105aa0d1b455",
+  "1298d80a98ef",
+  "1997f9199aa3",
+  "1a1251c26eaa",
+  "1f53b4a254af",
+  "206c0c54554f",
+  "2882cbdad007",
+  "2914255db9a7",
+  "348d0c99d43f",
+  "384af9b1d457",
+  "42f26fd09d30",
+  "43a4311b3607",
+  "48cb5d531706",
+  "4c0dc62bb2cf",
+  "4d25246fcb54",
+  "4db543cc93f1",
+  "5270808cdea1",
+  "5cfbe831ae43",
+  "629fc7390f90",
+  "6a75e69865d0",
+  "741b3def4ce5",
+  "90082d84921b",
+  "903a2d78b4f3",
+  "97371b600c16",
+  "9b3240e88204",
+  "a451546507d4",
+  "a6f461b56bb7",
+  "afe3e7df3336",
+  "c00814bd6655",
+  "c37633bbe836",
+  "c3d17f5a70bd",
+  "ced7fea4aaf9",
+  "dce35811e34c",
+  "dd948a0f4af9",
+  "e023f75da684",
+  "e34805b8c8ee",
+  "edf3f20bea80",
+  "f8cbe8cd4a99",
+  "fbe2f793b109",
+  "fd195369820f"
+ ],
+ "rows": [
+  {
+   "id": "105aa0d1b455",
+   "form": "prose+names",
+   "query": "for a HilbertBasis, the topologicalClosure of the supremum of spans of finite subsets of basis vectors is the whole space",
+   "answers": [
+    {
+     "name": "HilbertBasis.finite_spans_dense",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "1298d80a98ef",
+   "form": "prose",
+   "query": "forward invariance is the same as invariance for canonically ordered time monoids",
+   "answers": [
+    {
+     "name": "isForwardInvariant_iff_isInvariant",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "1997f9199aa3",
+   "form": "prose+names",
+   "query": "a category with colimits of every small IsCardinalFiltered diagram shape",
+   "answers": [
+    {
+     "name": "CategoryTheory.HasCardinalFilteredColimits",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "1a1251c26eaa",
+   "form": "prose",
+   "query": "action of the internal hom functor on profinite points of light condensed modules, by postcomposition",
+   "answers": [
+    {
+     "name": "LightCondensed.ihom_map_val_app",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "1f53b4a254af",
+   "form": "prose+names",
+   "query": "supremum of ProbabilityTheory.countableFiltration in a countably generated space equals its sigma algebra",
+   "answers": [
+    {
+     "name": "ProbabilityTheory.iSup_countableFiltration",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "206c0c54554f",
+   "form": "prose",
+   "query": "standard isocrystal of slope m has frobenius equal to p power m times frobenius",
+   "answers": [
+    {
+     "name": "WittVector.StandardOneDimIsocrystal.frobenius_apply",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "2882cbdad007",
+   "form": "prose",
+   "query": "two functors out of the free category on a reflexive quiver are equal if they agree after composing with the quotient functor from the free category of the underlying quiver",
+   "answers": [
+    {
+     "name": "CategoryTheory.Cat.FreeRefl.lift_unique'",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "2914255db9a7",
+   "form": "prose+names",
+   "query": "InnerProductGeometry.angle between two vectors of a real submodule equals the angle of their coercions into V, for V a NormedAddCommGroup with InnerProductSpace structure",
+   "answers": [
+    {
+     "name": "Submodule.angle_coe",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "348d0c99d43f",
+   "form": "prose",
+   "query": "formula for the finite geometric sum of powers of x when x is less than one, as a quotient",
+   "answers": [
+    {
+     "name": "geom_sum_of_lt_one",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "384af9b1d457",
+   "form": "prose",
+   "query": "A finite set unioned with another finite set stays unchanged exactly when the second one is contained in the first",
+   "answers": [
+    {
+     "name": "Finset.left_eq_union",
+     "grade": 3
+    },
+    {
+     "name": "Finset.union_eq_left",
+     "grade": 3
+    },
+    {
+     "name": "Finset.union_eq_right",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "42f26fd09d30",
+   "form": "prose+names",
+   "query": "a morphism of schemes satisfies QuasiCompact if and only if the continuous map on underlying topological spaces is spectral, meaning preimages of quasi-compact opens are quasi-compact",
+   "answers": [
+    {
+     "name": "AlgebraicGeometry.quasiCompact_iff_isSpectralMap",
+     "grade": 3
+    },
+    {
+     "name": "AlgebraicGeometry.quasiCompact_iff",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "43a4311b3607",
+   "form": "prose+names",
+   "query": "Equiv.symm applied to Equiv.embeddingCongr of two equivalences gives the embedding congruence of their inverses",
+   "answers": [
+    {
+     "name": "Equiv.embeddingCongr_symm",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "48cb5d531706",
+   "form": "prose",
+   "query": "unions of fewer than c eventually equal sets stay eventually equal",
+   "answers": [
+    {
+     "name": "Filter.EventuallyEq.cardinal_bUnion",
+     "grade": 3
+    },
+    {
+     "name": "Filter.EventuallyEq.cardinal_iUnion",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "4c0dc62bb2cf",
+   "form": "prose+names",
+   "query": "an IsMIntegralCurve for a vector field is also an integral curve on every subset of the reals",
+   "answers": [
+    {
+     "name": "IsMIntegralCurve.isMIntegralCurveOn",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "4d25246fcb54",
+   "form": "prose",
+   "query": "the topological space underlying a condensed set, obtained by evaluating it at the one-point space",
+   "answers": [
+    {
+     "name": "CondensedSet.toTopCat",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "4db543cc93f1",
+   "form": "prose",
+   "query": "Jacobian addition X coordinate is preserved by mapping along a ring hom",
+   "answers": [
+    {
+     "name": "WeierstrassCurve.Jacobian.map_addX",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "5270808cdea1",
+   "form": "prose+names",
+   "query": "the image of Set.Ioo b c under left addition of a constant a is the open interval from a plus b to a plus c",
+   "answers": [
+    {
+     "name": "Set.image_const_add_Ioo",
+     "grade": 3
+    },
+    {
+     "name": "Set.image_add_const_Ioo",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "5cfbe831ae43",
+   "form": "prose+names",
+   "query": "Set.Iio a is bounded for the \u2264 relation",
+   "answers": [
+    {
+     "name": "Set.bounded_le_Iio",
+     "grade": 3
+    },
+    {
+     "name": "bddAbove_Iio",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "629fc7390f90",
+   "form": "prose",
+   "query": "list union converted to a finset equals union of finsets",
+   "answers": [
+    {
+     "name": "List.toFinset_union",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "6a75e69865d0",
+   "form": "prose",
+   "query": "when is a real number a equal to zero raised to a real exponent x, in terms of whether x is zero or not and a being zero or one?",
+   "answers": [
+    {
+     "name": "Real.eq_zero_rpow_iff",
+     "grade": 3
+    },
+    {
+     "name": "Real.zero_rpow_eq_iff",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "741b3def4ce5",
+   "form": "prose",
+   "query": "image of two sets under a binary function is monotone when both sets are enlarged to supersets",
+   "answers": [
+    {
+     "name": "Set.image2_subset",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "90082d84921b",
+   "form": "prose",
+   "query": "a nonempty dyck word always starts with an up step as its first element",
+   "answers": [
+    {
+     "name": "DyckWord.head_eq_U",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "903a2d78b4f3",
+   "form": "prose+names",
+   "query": "Metric.infEDist invariant when isometrically scaling both point and set",
+   "answers": [
+    {
+     "name": "EMetric.infEdist_smul",
+     "grade": 3
+    },
+    {
+     "name": "Metric.infEDist_smul",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "97371b600c16",
+   "form": "prose+names",
+   "query": "two NormedAddGroupHom maps are equal if they agree at every point",
+   "answers": [
+    {
+     "name": "NormedAddGroupHom.ext",
+     "grade": 3
+    },
+    {
+     "name": "NormedAddGroupHom.ext_iff",
+     "grade": 3
+    },
+    {
+     "name": "NormedAddGroupHom.coe_inj",
+     "grade": 2
+    },
+    {
+     "name": "NormedAddGroupHom.coe_inj_iff",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "9b3240e88204",
+   "form": "prose",
+   "query": "curried trifunctor on a first morphism, at two objects, equals image of morphism with identities",
+   "answers": [
+    {
+     "name": "CategoryTheory.Functor.curry\u2083_obj_map_app_app",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "a451546507d4",
+   "form": "prose",
+   "query": "after adjoining a top element, the set of elements strictly less than a coerced point equals the image under coercion of the original such set",
+   "answers": [
+    {
+     "name": "WithTop.Iio_coe",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "a6f461b56bb7",
+   "form": "prose",
+   "query": "chain condition for an element prepended to a list under a relation",
+   "answers": [
+    {
+     "name": "List.isChain_cons",
+     "grade": 3
+    },
+    {
+     "name": "List.IsChain.cons",
+     "grade": 2
+    },
+    {
+     "name": "List.IsChain.isChain_cons",
+     "grade": 2
+    },
+    {
+     "name": "List.isChain_cons_iff",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "afe3e7df3336",
+   "form": "prose",
+   "query": "the map acting componentwise on a product of two uniform spaces is a uniform embedding when each component map is one",
+   "answers": [
+    {
+     "name": "IsUniformEmbedding.prod",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "c00814bd6655",
+   "form": "prose+names",
+   "query": "product of row and column partitioned matrices is Matrix.fromBlocks",
+   "answers": [
+    {
+     "name": "Matrix.fromRows_mul_fromCols",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "c37633bbe836",
+   "form": "prose",
+   "query": "a complex constant factor can be pulled out of an integral over a torus",
+   "answers": [
+    {
+     "name": "torusIntegral_const_mul",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "c3d17f5a70bd",
+   "form": "prose+names",
+   "query": "in a CoheytingAlgebra, the infimum of a and its negation is the boundary of a",
+   "answers": [
+    {
+     "name": "Coheyting.inf_hnot_self",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "ced7fea4aaf9",
+   "form": "prose",
+   "query": "factor two to the number of real places times pi to the number of complex places in convex body volume",
+   "answers": [
+    {
+     "name": "NumberField.mixedEmbedding.convexBodyLTFactor",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "dce35811e34c",
+   "form": "prose",
+   "query": "is the number field convex body for a chosen complex place symmetric under negation?",
+   "answers": [
+    {
+     "name": "NumberField.mixedEmbedding.convexBodyLT'_neg_mem",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "dd948a0f4af9",
+   "form": "prose",
+   "query": "pretty print vector cons as bracket notation",
+   "answers": [
+    {
+     "name": "Matrix.vecConsUnexpander",
+     "grade": 3
+    },
+    {
+     "name": "Vector3.unexpandCons",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "e023f75da684",
+   "form": "prose+names",
+   "query": "HasGradientWithinAt for s is equivalent to that for t when s and t are Filter.EventuallyEq near x outside some point y",
+   "answers": [
+    {
+     "name": "hasGradientWithinAt_congr_set'",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "e34805b8c8ee",
+   "form": "prose",
+   "query": "two finite sets have equal cardinality given mutually inverse maps between them that may depend on membership",
+   "answers": [
+    {
+     "name": "Finset.card_bij'",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "edf3f20bea80",
+   "form": "prose+names",
+   "query": "extension is Galois for finite Galois MulSemiringAction",
+   "answers": [
+    {
+     "name": "IsGaloisGroup.isGalois",
+     "grade": 3
+    },
+    {
+     "name": "IsGalois.of_fixed_field",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "f8cbe8cd4a99",
+   "form": "prose+names",
+   "query": "bicartesian squares in the lattice of SSet.Subcomplex",
+   "answers": [
+    {
+     "name": "SSet.Subcomplex.BicartSq",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "fbe2f793b109",
+   "form": "prose",
+   "query": "a domain is a discrete valuation ring exactly when every ideal is principal and there is only one prime ideal other than zero",
+   "answers": [
+    {
+     "name": "IsDiscreteValuationRing.iff_pid_with_one_nonzero_prime",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "fd195369820f",
+   "form": "prose+names",
+   "query": "a MeasurableEquiv between functions from a type with exactly one element and their codomain",
+   "answers": [
+    {
+     "name": "MeasurableEquiv.funUnique",
+     "grade": 3
+    }
+   ]
+  }
+ ],
+ "sweep": [
+  {
+   "sig_weight": 0,
+   "hit@1": 6,
+   "hit@5": 13,
+   "hit@20": 19
+  },
+  {
+   "sig_weight": 0.25,
+   "hit@1": 6,
+   "hit@5": 13,
+   "hit@20": 21
+  },
+  {
+   "sig_weight": 0.5,
+   "hit@1": 7,
+   "hit@5": 14,
+   "hit@20": 22
+  },
+  {
+   "sig_weight": 1.0,
+   "hit@1": 7,
+   "hit@5": 15,
+   "hit@20": 22
+  }
+ ],
+ "picked_signature_weight": 1.0,
+ "picked_because": "hit@5 is highest at 15/40; hit@20 is tied with 0.5 at 22/40, and hit@5 breaks that tie in favour of 1.0"
+}
