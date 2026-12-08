@@ -615,19 +615,5 @@
   }
  ],
  "picked_signature_weight": 1.0,
- "picked_because": "hit@5 is highest at 15/40; hit@20 is tied with 0.5 at 22/40, and hit@5 breaks that tie in favour of 1.0",
- "ref_sweep_fixed": {
-  "name_weight": 5,
-  "doc_weight": 1,
-  "sig_weight": 1.0,
-  "naming": true
- },
- "ref_sweep": [
-  {"ref_weight": 0, "hit@1": 5, "hit@5": 14, "hit@20": 19},
-  {"ref_weight": 0.25, "hit@1": 7, "hit@5": 13, "hit@20": 23},
-  {"ref_weight": 0.5, "hit@1": 6, "hit@5": 14, "hit@20": 22},
-  {"ref_weight": 1.0, "hit@1": 7, "hit@5": 16, "hit@20": 24}
- ],
- "picked_ref_weight": 1.0,
- "picked_ref_because": "hit@5 is highest at 16/40 and hit@20 is also highest at 24/40, so the weight is 1.0, equal to the docstring weight. Measured on the four-column index with signature weight held at 1, after declaration names were changed to keep non-ASCII letters. The signature sweep was not re-run. The held-out 20 were not used."
+ "picked_because": "hit@5 is highest at 15/40; hit@20 is tied with 0.5 at 22/40, and hit@5 breaks that tie in favour of 1.0"
 }
