@@ -71,7 +71,7 @@ SQLite FTS5, tokenizer `porter unicode61`. Each declaration is four fields:
   and camelCase (`hasFDerivAt` → `has`, `f`, `deriv`, `at`).
 * `search_doc`, weight **1**: the docstring (first 1200 characters) plus the
   module path with the leading `Mathlib.` removed.
-* `search_ref`, weight **1** (not above the docstring): when a declaration's
+* `search_ref`, weight **0.75** (below the docstring): when a declaration's
   own docstring is empty, tokens from the docstrings of definitions it names.
   The names are read from the declaration header, including parameters to the
   left of the colon, so a binder such as `(F : Sheaf J (Type v))` is visible.
@@ -81,8 +81,10 @@ SQLite FTS5, tokenizer `porter unicode61`. Each declaration is four fields:
   match a fully qualified name. A bare name is used when exactly one such
   declaration has that final component, or when exactly one of several shares a
   strictly longer namespace prefix with the referrer. Otherwise the name is
-  skipped. At most eight referenced docstrings are copied, joined and cut at
-  1500 characters. Nothing is paraphrased: the text is the referenced
+  skipped. At most eight referenced docstrings are copied and cut at 4000
+  characters, then the first 40 tokens are kept and the field is padded to 40
+  tokens so BM25's length term does not prefer a shorter borrow. Nothing is
+  paraphrased: the text is the referenced
   docstring. `cmpUsing_eq_eq` therefore carries the docstring of `cmpUsing`,
   and `CategoryTheory.GrothendieckTopology.yonedaEquiv_symm_map` carries the
   docstring of `CategoryTheory.Sheaf` and of `GrothendieckTopology`. A
@@ -106,13 +108,12 @@ re-checked on the dev split in `eval/DEV_SPLIT.md` (seed `20261208`, 40
 natural-language rows, disjoint from the held-out ids). Among 0, 0.25, 0.5
 and 1, hit@5 was highest at 1 (15/40), so the weight stays **1**.
 
-The referenced-docstring weight was chosen on that same split after the
-signature weight was frozen, with the signature weight held at 1. The signature
-sweep was not re-run after declaration names were changed to keep non-ASCII
-letters. Among 0, 0.25, 0.5 and 1, hit@5 was highest at 1 (16/40) and hit@20
-was also highest at 1 (24/40), so the weight is **1**, equal to the docstring
-weight. A weight of 0 on this four-column index still leaves `search_ref` in
-the FTS schema, so it is not a replay of an index without that column.
+The referenced-docstring weight and length were chosen later, on the 120-row
+split in `eval/DEV_SPLIT.md`, after the signature weight was frozen. The rule
+was maximum MRR among settings whose hit@1 did not fall below the
+no-propagation baseline on the same index. The chosen setting is weight
+**0.75** with the borrowed field padded to 40 tokens (MRR 0.339703, hit@1
+30/120; that index's baseline hit@1 was 11/120).
 
 Accents are stripped before indexing and before the query (`Fréchet` and
 `frechet` meet). Porter stemming is left to FTS5, so `derivatives` and

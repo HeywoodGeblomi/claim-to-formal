@@ -3,11 +3,11 @@
  "file": "queries/test.jsonl",
  "hf_commit": "b57a1b2d03d9f1b6737fe1893299ac6b2d5c1962",
  "bucket": "natural language",
- "rule": "Sort natural-language rows by id. Drop every id in excluded_ids (the held-out selected20 ids). Draw 40 rows with random.Random(20261208).sample, then sort the draw by id.",
+ "rule": "Sort natural-language rows by id. Drop every id in excluded_ids (the held-out 20). Keep the 40 ids drawn with random.Random(20261208).sample. From the rows that remain, draw 80 with random.Random(20261209).sample, then sort the union by id.",
  "seed": 20261208,
- "size": 40,
+ "size": 120,
  "pool_size": 620,
- "metric": "hit@5: fraction of dev rows where any expected declaration name is in the top 5. Tiebreak hit@20. If those tie, pick the smaller weight.",
+ "metric": "MRR: mean of 1/rank of the best expected name, with rank cutoff 1000 (0 if none). A propagation setting is eligible only when its hit@1 is at least the no-propagation baseline (referenced column off) on this split. Among eligible settings, maximise MRR. Ties break by higher hit@5, then smaller weight, then the tighter length cap. Name weight 5, docstring weight 1, signature weight 1. The held-out 20 are not used.",
  "weights_swept": [
   0,
   0.25,
@@ -41,48 +41,150 @@
   "06a6ed1a2468"
  ],
  "ids": [
+  "099611e8d469",
+  "0fdef891a47b",
   "105aa0d1b455",
   "1298d80a98ef",
+  "13fd96c49558",
+  "14e5e05d03a9",
+  "1777362a6dc5",
   "1997f9199aa3",
   "1a1251c26eaa",
+  "1a26cc7e06a4",
+  "1be96b76574b",
   "1f53b4a254af",
   "206c0c54554f",
+  "22073cbe3b9a",
   "2882cbdad007",
+  "28b9ff0eb031",
   "2914255db9a7",
+  "2ff54d429ef7",
+  "3248c3a55e0d",
+  "3411ef972d19",
   "348d0c99d43f",
+  "35b2a01efd19",
   "384af9b1d457",
+  "390507cb40e1",
+  "3bfcfdd57cbc",
+  "3d71b481e2d8",
+  "42970b692790",
   "42f26fd09d30",
   "43a4311b3607",
+  "45f393dd587c",
   "48cb5d531706",
   "4c0dc62bb2cf",
+  "4c37fa0171b2",
   "4d25246fcb54",
   "4db543cc93f1",
+  "4f4dc2941250",
+  "4f5e9ca8f562",
+  "50c96e3d9659",
   "5270808cdea1",
+  "541687efa699",
+  "59ba697b3a2e",
+  "5cc2b38b2598",
   "5cfbe831ae43",
+  "5d33a079bd74",
+  "5d92977da62d",
+  "5ec3961ac469",
+  "5f6f9dcdcaa9",
   "629fc7390f90",
+  "62eca31846ec",
+  "6835a65ee21b",
   "6a75e69865d0",
+  "6de45ae2c904",
+  "71d48f9283e4",
+  "721760453b85",
+  "727edf49a5ca",
   "741b3def4ce5",
+  "76d9cbf88760",
+  "7704d0c46c38",
+  "77e60df43976",
+  "7f854f10be56",
+  "800174dade64",
+  "8096b3254d20",
+  "81d0cca72e96",
+  "848f0bac6354",
+  "85c6e3c6093f",
+  "876234f10789",
+  "8c6b2fec5773",
+  "8cc0e8376389",
   "90082d84921b",
   "903a2d78b4f3",
+  "92a44f4b52be",
   "97371b600c16",
+  "982b88f38261",
   "9b3240e88204",
+  "9c97b56c3840",
+  "a1d5b3605ab4",
+  "a2fe864f99e6",
   "a451546507d4",
+  "a5a8fc722706",
   "a6f461b56bb7",
+  "aa41af84d216",
+  "ad80dee04d3b",
   "afe3e7df3336",
+  "b152a6826a88",
+  "b35321cfe29d",
+  "b559ca3c6352",
+  "b72fc1687c91",
+  "bb04a4f17167",
+  "bbc5368b85c3",
   "c00814bd6655",
+  "c06fa98c2987",
   "c37633bbe836",
   "c3d17f5a70bd",
+  "c5041816bc6f",
+  "c5fcdfcf661b",
+  "c88738bd7016",
+  "cbacd35928f9",
+  "cd8151f8f23d",
   "ced7fea4aaf9",
+  "d2835460ea1a",
+  "d73938b54e54",
   "dce35811e34c",
   "dd948a0f4af9",
   "e023f75da684",
+  "e0a5eafdef82",
   "e34805b8c8ee",
+  "e426d320c146",
+  "e4e8604a2501",
+  "e4ff47ba5edc",
+  "eacf432277ab",
   "edf3f20bea80",
+  "f2aa9756b56e",
+  "f319a5afa454",
+  "f6cf155c365d",
   "f8cbe8cd4a99",
+  "f94703e1bf18",
   "fbe2f793b109",
-  "fd195369820f"
+  "fd195369820f",
+  "fe3e1b8a942e",
+  "fe66165235fa"
  ],
  "rows": [
+  {
+   "id": "099611e8d469",
+   "form": "prose+names",
+   "query": "Finsupp.toMultiset of Finsupp.single a n is the singleton multiset scaled by n via AddMonoid.nsmul, like Multiset.replicate",
+   "answers": [
+    {
+     "name": "Finsupp.toMultiset_single",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "0fdef891a47b",
+   "form": "prose",
+   "query": "the wide subcategory containing all objects and only morphisms satisfying a multiplicative property",
+   "answers": [
+    {
+     "name": "CategoryTheory.WideSubcategory",
+     "grade": 3
+    }
+   ]
+  },
   {
    "id": "105aa0d1b455",
    "form": "prose+names",
@@ -102,6 +204,55 @@
     {
      "name": "isForwardInvariant_iff_isInvariant",
      "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "13fd96c49558",
+   "form": "prose+names",
+   "query": "LeftOrdContinuous function preserves binary sup of two elements",
+   "answers": [
+    {
+     "name": "LeftOrdContinuous.map_sup",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "14e5e05d03a9",
+   "form": "prose",
+   "query": "construct finiteness of a type with decidable equality from a list containing all its elements",
+   "answers": [
+    {
+     "name": "Fintype.ofList",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "1777362a6dc5",
+   "form": "prose",
+   "query": "colimit cofan injections jointly surjective for types",
+   "answers": [
+    {
+     "name": "CategoryTheory.Limits.Cofan.inj_jointly_surjective_of_isColimit",
+     "grade": 3
+    },
+    {
+     "name": "CategoryTheory.Limits.CofanTypes.inj_jointly_surjective_of_isColimit",
+     "grade": 3
+    },
+    {
+     "name": "CategoryTheory.Functor.CoconeTypes.IsColimit.ι_jointly_surjective",
+     "grade": 2
+    },
+    {
+     "name": "CategoryTheory.Limits.Types.jointly_surjective",
+     "grade": 2
+    },
+    {
+     "name": "CategoryTheory.Limits.Types.jointly_surjective_of_isColimit",
+     "grade": 2
     }
    ]
   },
@@ -128,6 +279,36 @@
    ]
   },
   {
+   "id": "1a26cc7e06a4",
+   "form": "prose",
+   "query": "What is the recursive formula for odd-indexed auxiliary division polynomials of a Weierstrass curve?",
+   "answers": [
+    {
+     "name": "WeierstrassCurve.preΨ'_odd",
+     "grade": 3
+    },
+    {
+     "name": "WeierstrassCurve.preΨ_odd",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "1be96b76574b",
+   "form": "prose",
+   "query": "matrices with the same entry at every row and column index are equal",
+   "answers": [
+    {
+     "name": "Matrix.ext",
+     "grade": 3
+    },
+    {
+     "name": "Matrix.ext_iff",
+     "grade": 2
+    }
+   ]
+  },
+  {
    "id": "1f53b4a254af",
    "form": "prose+names",
    "query": "supremum of ProbabilityTheory.countableFiltration in a countably generated space equals its sigma algebra",
@@ -150,12 +331,38 @@
    ]
   },
   {
+   "id": "22073cbe3b9a",
+   "form": "prose+names",
+   "query": "in any TopologicalSpace, points outside the frontier of a set are exactly those lying in the interior of the set or in the interior of its complement",
+   "answers": [
+    {
+     "name": "compl_frontier_eq_union_interior",
+     "grade": 3
+    },
+    {
+     "name": "frontier_eq_inter_compl_interior",
+     "grade": 2
+    }
+   ]
+  },
+  {
    "id": "2882cbdad007",
    "form": "prose",
    "query": "two functors out of the free category on a reflexive quiver are equal if they agree after composing with the quotient functor from the free category of the underlying quiver",
    "answers": [
     {
      "name": "CategoryTheory.Cat.FreeRefl.lift_unique'",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "28b9ff0eb031",
+   "form": "prose",
+   "query": "a preorder carrying the Scott topology is homeomorphic to its Scott type synonym",
+   "answers": [
+    {
+     "name": "Topology.IsScott.withScottHomeomorph",
      "grade": 3
     }
    ]
@@ -172,12 +379,56 @@
    ]
   },
   {
+   "id": "2ff54d429ef7",
+   "form": "prose",
+   "query": "the descending pochhammer polynomial, also called the falling factorial, of order zero over any ring is the constant polynomial one",
+   "answers": [
+    {
+     "name": "descPochhammer_zero",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "3248c3a55e0d",
+   "form": "prose+names",
+   "query": "inverse of Matrix.toLinAlgEquiv' equals LinearMap.toMatrixAlgEquiv'",
+   "answers": [
+    {
+     "name": "Matrix.toLinAlgEquiv'_symm",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "3411ef972d19",
+   "form": "prose+names",
+   "query": "union of two disjoint sets in a MeasurableSpace.DynkinSystem",
+   "answers": [
+    {
+     "name": "MeasurableSpace.DynkinSystem.has_union",
+     "grade": 3
+    }
+   ]
+  },
+  {
    "id": "348d0c99d43f",
    "form": "prose",
    "query": "formula for the finite geometric sum of powers of x when x is less than one, as a quotient",
    "answers": [
     {
      "name": "geom_sum_of_lt_one",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "35b2a01efd19",
+   "form": "prose",
+   "query": "for a positive real base at most one the function taking x to the base raised to x is antitone",
+   "answers": [
+    {
+     "name": "Real.antitone_rpow_of_base_le_one",
      "grade": 3
     }
    ]
@@ -198,6 +449,50 @@
     {
      "name": "Finset.union_eq_right",
      "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "390507cb40e1",
+   "form": "prose",
+   "query": "in a preadditive category, for a binary bicone that is a bilimit, projections composed with inclusions sum to the identity",
+   "answers": [
+    {
+     "name": "CategoryTheory.Limits.IsBilimit.binary_total",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "3bfcfdd57cbc",
+   "form": "prose",
+   "query": "left shift of a negated cochain in the hom complex is the negated left shift",
+   "answers": [
+    {
+     "name": "CochainComplex.HomComplex.Cochain.leftShift_neg",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "3d71b481e2d8",
+   "form": "prose",
+   "query": "a pretriangulated category is triangulated when it satisfies the octahedron axiom",
+   "answers": [
+    {
+     "name": "CategoryTheory.IsTriangulated",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "42970b692790",
+   "form": "prose",
+   "query": "negating the morphism negates the induced cochain to a single complex",
+   "answers": [
+    {
+     "name": "CochainComplex.HomComplex.Cochain.toSingleMk_neg",
+     "grade": 3
     }
    ]
   },
@@ -223,6 +518,17 @@
    "answers": [
     {
      "name": "Equiv.embeddingCongr_symm",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "45f393dd587c",
+   "form": "prose+names",
+   "query": "RingHom image of c avoids Polynomial.roots ratios",
+   "answers": [
+    {
+     "name": "Field.primitive_element_inf_aux_exists_c",
      "grade": 3
     }
    ]
@@ -254,6 +560,17 @@
    ]
   },
   {
+   "id": "4c37fa0171b2",
+   "form": "prose",
+   "query": "the euclidean half-space where the first coordinate is nonnegative contains every segment between its points",
+   "answers": [
+    {
+     "name": "EuclideanHalfSpace.convex",
+     "grade": 3
+    }
+   ]
+  },
+  {
    "id": "4d25246fcb54",
    "form": "prose",
    "query": "the topological space underlying a condensed set, obtained by evaluating it at the one-point space",
@@ -276,6 +593,59 @@
    ]
   },
   {
+   "id": "4f4dc2941250",
+   "form": "prose+names",
+   "query": "a family of componentwise additive group isomorphisms induces an additive isomorphism between the two DirectSum constructions",
+   "answers": [
+    {
+     "name": "DirectSum.congrAddEquiv",
+     "grade": 3
+    },
+    {
+     "name": "DirectSum.congr_addEquiv",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "4f5e9ca8f562",
+   "form": "prose+names",
+   "query": "right fraction in DerivedCategory preserving strict degree bounds of the CochainComplex",
+   "answers": [
+    {
+     "name": "DerivedCategory.right_fac_of_isStrictlyLE_of_isStrictlyGE",
+     "grade": 3
+    },
+    {
+     "name": "DerivedCategory.right_fac_of_isStrictlyLE",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "50c96e3d9659",
+   "form": "prose",
+   "query": "in a monoidal left action, whiskering an object by the inverse of an isomorphism then by the isomorphism is the identity",
+   "answers": [
+    {
+     "name": "CategoryTheory.MonoidalCategory.MonoidalLeftAction.actionHomRight_inv_hom",
+     "grade": 3
+    },
+    {
+     "name": "CategoryTheory.MonoidalCategory.MonoidalLeftAction.inv_hom_actionHomLeft",
+     "grade": 3
+    },
+    {
+     "name": "CategoryTheory.MonoidalCategory.MonoidalLeftAction.actionHomRight_inv_hom'",
+     "grade": 2
+    },
+    {
+     "name": "CategoryTheory.MonoidalCategory.MonoidalLeftAction.inv_hom_actionHomLeft'",
+     "grade": 2
+    }
+   ]
+  },
+  {
    "id": "5270808cdea1",
    "form": "prose+names",
    "query": "the image of Set.Ioo b c under left addition of a constant a is the open interval from a plus b to a plus c",
@@ -291,9 +661,66 @@
    ]
   },
   {
+   "id": "541687efa699",
+   "form": "prose",
+   "query": "Composing the inverse of an ordered monoid isomorphism with the isomorphism itself, as functions, gives the identity",
+   "answers": [
+    {
+     "name": "OrderMonoidIso.symm_comp_self",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "59ba697b3a2e",
+   "form": "prose+names",
+   "query": "a set has even Set.ncard exactly when it splits into two disjoint parts of equal cardinality",
+   "answers": [
+    {
+     "name": "Set.exists_union_disjoint_cardinal_eq_iff",
+     "grade": 3
+    },
+    {
+     "name": "Set.exists_union_disjoint_cardinal_eq_of_even",
+     "grade": 2
+    },
+    {
+     "name": "Set.exists_union_disjoint_ncard_eq_of_even",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "5cc2b38b2598",
+   "form": "prose",
+   "query": "filtered direct limit of commutative groups",
+   "answers": [
+    {
+     "name": "AddCommGrpCat.FilteredColimits.colimit",
+     "grade": 3
+    },
+    {
+     "name": "CommGrpCat.FilteredColimits.colimit",
+     "grade": 3
+    },
+    {
+     "name": "AddCommGroup.DirectLimit",
+     "grade": 2
+    },
+    {
+     "name": "AddCommGrpCat.FilteredColimits.colimitAddCommGroup",
+     "grade": 2
+    },
+    {
+     "name": "CommGrpCat.FilteredColimits.colimitCommGroup",
+     "grade": 2
+    }
+   ]
+  },
+  {
    "id": "5cfbe831ae43",
    "form": "prose+names",
-   "query": "Set.Iio a is bounded for the \u2264 relation",
+   "query": "Set.Iio a is bounded for the ≤ relation",
    "answers": [
     {
      "name": "Set.bounded_le_Iio",
@@ -306,6 +733,74 @@
    ]
   },
   {
+   "id": "5d33a079bd74",
+   "form": "prose+names",
+   "query": "if a set in an extended metric space is finite, then its Hausdorff dimension, as measured by dimH, equals zero",
+   "answers": [
+    {
+     "name": "Set.Finite.dimH_zero",
+     "grade": 3
+    },
+    {
+     "name": "dimH_finite",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "5d92977da62d",
+   "form": "prose",
+   "query": "shifting a fourier basis function on the circle of period t by t over twice a nonzero index flips its sign",
+   "answers": [
+    {
+     "name": "fourier_add_half_inv_index",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "5ec3961ac469",
+   "form": "prose+names",
+   "query": "set in Class.powerset A iff subset of A",
+   "answers": [
+    {
+     "name": "Class.powerset_apply",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "5f6f9dcdcaa9",
+   "form": "prose",
+   "query": "fermat's little theorem for integers modulo a prime",
+   "answers": [
+    {
+     "name": "Int.ModEq.pow_card_sub_one_eq_one",
+     "grade": 3
+    },
+    {
+     "name": "Int.ModEq.pow_prime_eq_self",
+     "grade": 3
+    },
+    {
+     "name": "Int.prime_dvd_pow_self_sub",
+     "grade": 2
+    },
+    {
+     "name": "ZMod.pow_card",
+     "grade": 2
+    },
+    {
+     "name": "ZMod.pow_card_sub_one_eq_one",
+     "grade": 2
+    },
+    {
+     "name": "ZMod.units_pow_card_sub_one_eq_one",
+     "grade": 2
+    }
+   ]
+  },
+  {
    "id": "629fc7390f90",
    "form": "prose",
    "query": "list union converted to a finset equals union of finsets",
@@ -313,6 +808,32 @@
     {
      "name": "List.toFinset_union",
      "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "62eca31846ec",
+   "form": "prose+names",
+   "query": "nth element of Stream'.enum equals index-value pair",
+   "answers": [
+    {
+     "name": "Stream'.get_enum",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "6835a65ee21b",
+   "form": "prose",
+   "query": "measure of any set under the restriction to another set is at most its original measure",
+   "answers": [
+    {
+     "name": "MeasureTheory.Measure.restrict_apply_le",
+     "grade": 3
+    },
+    {
+     "name": "MeasureTheory.Measure.restrict_le_self",
+     "grade": 2
     }
    ]
   },
@@ -332,6 +853,58 @@
    ]
   },
   {
+   "id": "6de45ae2c904",
+   "form": "prose+names",
+   "query": "For a Matrix with DecidableEq row indices, Matrix.updateRow at row i with x and then with y equals Matrix.updateRow with y, like Function.update_idem",
+   "answers": [
+    {
+     "name": "Matrix.updateRow_idem",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "71d48f9283e4",
+   "form": "prose",
+   "query": "for day functors, convolution unit composed with tensor descent map recovers the transformation",
+   "answers": [
+    {
+     "name": "CategoryTheory.MonoidalCategory.DayFunctor.η_comp_tensorDec",
+     "grade": 3
+    },
+    {
+     "name": "CategoryTheory.MonoidalCategory.DayFunctor.η_comp_tensorDesc_app",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "721760453b85",
+   "form": "prose+names",
+   "query": "Finmap.lookup after Equiv.symm of Finmap.keysLookupEquiv returns lookup function",
+   "answers": [
+    {
+     "name": "Finmap.keysLookupEquiv_symm_apply_lookup",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "727edf49a5ca",
+   "form": "prose+names",
+   "query": "the pNilradical of a commutative semiring is the zero ideal when the exponent p is not greater than one",
+   "answers": [
+    {
+     "name": "pNilradical_eq_bot",
+     "grade": 3
+    },
+    {
+     "name": "pNilradical_eq_bot'",
+     "grade": 3
+    }
+   ]
+  },
+  {
    "id": "741b3def4ce5",
    "form": "prose",
    "query": "image of two sets under a binary function is monotone when both sets are enlarged to supersets",
@@ -339,6 +912,158 @@
     {
      "name": "Set.image2_subset",
      "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "76d9cbf88760",
+   "form": "prose",
+   "query": "set of powers of an element is finite iff finite order",
+   "answers": [
+    {
+     "name": "finite_powers",
+     "grade": 3
+    },
+    {
+     "name": "IsOfFinOrder.finite_powers",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "7704d0c46c38",
+   "form": "prose",
+   "query": "following an affine isometric equivalence by the identity of the target space gives back the same map",
+   "answers": [
+    {
+     "name": "AffineIsometryEquiv.trans_refl",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "77e60df43976",
+   "form": "prose+names",
+   "query": "the action on functions for the composite of two functors, which applies Functor.map of the inner functor and then maps that through the outer functor",
+   "answers": [
+    {
+     "name": "Functor.Comp.map",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "7f854f10be56",
+   "form": "prose",
+   "query": "a pairing on a subcomplex of a simplicial set that admits a weak rank function is regular, because the ancestrality relation becomes well-founded",
+   "answers": [
+    {
+     "name": "SSet.Subcomplex.Pairing.WeakRankFunction.isRegular",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "800174dade64",
+   "form": "prose+names",
+   "query": "A set of points in ProjectiveSpectrum lies inside the zeroLocus of a set of ring elements exactly when those elements are contained in the vanishing ideal of the points",
+   "answers": [
+    {
+     "name": "ProjectiveSpectrum.subset_zeroLocus_iff_subset_vanishingIdeal",
+     "grade": 3
+    },
+    {
+     "name": "ProjectiveSpectrum.subset_zeroLocus_iff_le_vanishingIdeal",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "8096b3254d20",
+   "form": "prose+names",
+   "query": "a functor with ReflectsFiniteEffectiveEpiFamilies reflects finite effective epimorphic families of morphisms",
+   "answers": [
+    {
+     "name": "CategoryTheory.Functor.finite_effectiveEpiFamily_of_map",
+     "grade": 3
+    },
+    {
+     "name": "CategoryTheory.Functor.ReflectsFiniteEffectiveEpiFamilies",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "81d0cca72e96",
+   "form": "prose+names",
+   "query": "Nat.cast into a pi type is Function.const",
+   "answers": [
+    {
+     "name": "Pi.natCast_def",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "848f0bac6354",
+   "form": "prose",
+   "query": "the integral of a function on the unit additive circle equals the integral of its lift over the interval from t to t plus one",
+   "answers": [
+    {
+     "name": "UnitAddCircle.integral_preimage",
+     "grade": 3
+    },
+    {
+     "name": "UnitAddCircle.intervalIntegral_preimage",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "85c6e3c6093f",
+   "form": "prose",
+   "query": "uniform convergence on a closed thickening implies uniform convergence of complex circle derivatives",
+   "answers": [
+    {
+     "name": "TendstoUniformlyOn.cderiv",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "876234f10789",
+   "form": "prose",
+   "query": "left folding a right commutative function over two lists that are permutations of each other gives the same result for any starting value",
+   "answers": [
+    {
+     "name": "List.Perm.foldl_eq",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "8c6b2fec5773",
+   "form": "prose",
+   "query": "type vector map equals split of its drop and last",
+   "answers": [
+    {
+     "name": "TypeVec.split_dropFun_lastFun",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "8cc0e8376389",
+   "form": "prose",
+   "query": "extended chart maps a set in the chart source to inverse preimage within range",
+   "answers": [
+    {
+     "name": "mapsTo_extChartAt",
+     "grade": 3
+    },
+    {
+     "name": "OpenPartialHomeomorph.mapsTo_extend",
+     "grade": 2
     }
    ]
   },
@@ -369,6 +1094,21 @@
    ]
   },
   {
+   "id": "92a44f4b52be",
+   "form": "prose",
+   "query": "a basis reindexed by its finite range of vectors sends each vector to itself",
+   "answers": [
+    {
+     "name": "Module.Basis.reindexFinsetRange_apply",
+     "grade": 3
+    },
+    {
+     "name": "Module.Basis.reindexFinsetRange_self",
+     "grade": 3
+    }
+   ]
+  },
+  {
    "id": "97371b600c16",
    "form": "prose+names",
    "query": "two NormedAddGroupHom maps are equal if they agree at every point",
@@ -392,12 +1132,60 @@
    ]
   },
   {
+   "id": "982b88f38261",
+   "form": "prose+names",
+   "query": "the automorphism group isomorphism induced by the identity algebra equivalence is the identity MulEquiv.refl on the automorphisms",
+   "answers": [
+    {
+     "name": "AlgEquiv.autCongr_refl",
+     "grade": 3
+    }
+   ]
+  },
+  {
    "id": "9b3240e88204",
    "form": "prose",
    "query": "curried trifunctor on a first morphism, at two objects, equals image of morphism with identities",
    "answers": [
     {
-     "name": "CategoryTheory.Functor.curry\u2083_obj_map_app_app",
+     "name": "CategoryTheory.Functor.curry₃_obj_map_app_app",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "9c97b56c3840",
+   "form": "prose+names",
+   "query": "SimpleGraph.IsIndContained composes: an induced copy inside an induced copy, via SimpleGraph.Embedding",
+   "answers": [
+    {
+     "name": "SimpleGraph.IsIndContained.trans",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "a1d5b3605ab4",
+   "form": "prose+names",
+   "query": "ProbabilityTheory.defaultRatCDF, the fallback used by ProbabilityTheory.toRatCDF, takes values at most one on every rational",
+   "answers": [
+    {
+     "name": "ProbabilityTheory.defaultRatCDF_le_one",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "a2fe864f99e6",
+   "form": "prose",
+   "query": "second component of orthogonal decomposition equals orthogonal projection onto the complement subspace",
+   "answers": [
+    {
+     "name": "Submodule.sndL_comp_coe_orthogonalDecomposition",
+     "grade": 3
+    },
+    {
+     "name": "Submodule.snd_orthogonalDecomposition_apply",
      "grade": 3
     }
    ]
@@ -410,6 +1198,25 @@
     {
      "name": "WithTop.Iio_coe",
      "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "a5a8fc722706",
+   "form": "prose",
+   "query": "a reduction step cancels a leading generator and its negation in free additive groups",
+   "answers": [
+    {
+     "name": "FreeAddGroup.Red.Step.cons_not",
+     "grade": 3
+    },
+    {
+     "name": "FreeAddGroup.Red.Step.cons_not_rev",
+     "grade": 2
+    },
+    {
+     "name": "FreeAddGroup.Red.Step.not",
+     "grade": 2
     }
    ]
   },
@@ -437,6 +1244,32 @@
    ]
   },
   {
+   "id": "aa41af84d216",
+   "form": "prose+names",
+   "query": "complete subspaces forming an OrthogonalFamily with dense supremum give a Hilbert sum decomposition",
+   "answers": [
+    {
+     "name": "IsHilbertSum.mkInternal",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "ad80dee04d3b",
+   "form": "prose+names",
+   "query": "the stage ZFSet.vonNeumann a is a subset of stage b exactly when ordinal a ≤ b",
+   "answers": [
+    {
+     "name": "ZFSet.vonNeumann_subset_vonNeumann_iff",
+     "grade": 3
+    },
+    {
+     "name": "ZFSet.vonNeumann_subset_of_le",
+     "grade": 2
+    }
+   ]
+  },
+  {
    "id": "afe3e7df3336",
    "form": "prose",
    "query": "the map acting componentwise on a product of two uniform spaces is a uniform embedding when each component map is one",
@@ -448,12 +1281,109 @@
    ]
   },
   {
+   "id": "b152a6826a88",
+   "form": "prose+names",
+   "query": "right distributivity inequality for pointwise filters, a Filter.map₂ analogue of add_mul",
+   "answers": [
+    {
+     "name": "Filter.add_mul_subset",
+     "grade": 3
+    },
+    {
+     "name": "Filter.map₂_distrib_le_right",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "b35321cfe29d",
+   "form": "prose",
+   "query": "m is n-smooth iff it is nonzero and its prime factor set lies inside the primes below n",
+   "answers": [
+    {
+     "name": "Nat.mem_smoothNumbers_iff_primeFactors_subset",
+     "grade": 3
+    },
+    {
+     "name": "Nat.mem_smoothNumbers",
+     "grade": 2
+    },
+    {
+     "name": "Nat.mem_smoothNumbers_of_primeFactors_subset",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "b559ca3c6352",
+   "form": "prose+names",
+   "query": "adjacency in SimpleGraph.Subgraph that IsInduced equals adjacency in the whole graph",
+   "answers": [
+    {
+     "name": "SimpleGraph.Subgraph.IsInduced.adj",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "b72fc1687c91",
+   "form": "prose",
+   "query": "left and right whiskering of enriched hom objects commute",
+   "answers": [
+    {
+     "name": "CategoryTheory.eHom_whisker_exchange",
+     "grade": 3
+    },
+    {
+     "name": "CategoryTheory.eHom_whisker_exchange_assoc",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "bb04a4f17167",
+   "form": "prose",
+   "query": "The set of points where a smooth map between manifolds is an immersion is open",
+   "answers": [
+    {
+     "name": "IsOpen.isImmersionAt",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "bbc5368b85c3",
+   "form": "prose+names",
+   "query": "derivative of LSeries via HasDerivAt and LSeries.logMul",
+   "answers": [
+    {
+     "name": "LSeries_hasDerivAt",
+     "grade": 3
+    }
+   ]
+  },
+  {
    "id": "c00814bd6655",
    "form": "prose+names",
    "query": "product of row and column partitioned matrices is Matrix.fromBlocks",
    "answers": [
     {
      "name": "Matrix.fromRows_mul_fromCols",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "c06fa98c2987",
+   "form": "prose+names",
+   "query": "Matrix.diagonal of a constant NatCast function equals the natural number matrix",
+   "answers": [
+    {
+     "name": "Matrix.diagonal_natCast",
+     "grade": 3
+    },
+    {
+     "name": "Matrix.diagonal_natCast'",
      "grade": 3
     }
    ]
@@ -481,6 +1411,69 @@
    ]
   },
   {
+   "id": "c5041816bc6f",
+   "form": "prose+names",
+   "query": "cycle factors as List.toFinset of disjoint cycles, List.prod",
+   "answers": [
+    {
+     "name": "Equiv.Perm.cycleFactorsFinset_eq_list_toFinset",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "c5fcdfcf661b",
+   "form": "prose",
+   "query": "characterization of game addition on a product: a pair is related to another iff the first components are related and the second components coincide, or the second components are related and the first coincide",
+   "answers": [
+    {
+     "name": "Prod.gameAdd_iff",
+     "grade": 3
+    },
+    {
+     "name": "Prod.gameAdd_mk_iff",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "c88738bd7016",
+   "form": "prose",
+   "query": "boolean test of regex matching a string",
+   "answers": [
+    {
+     "name": "RegularExpression.rmatch",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "cbacd35928f9",
+   "form": "prose",
+   "query": "bundle the pointwise limit of semilinear maps along a nontrivial filter as a semilinear map",
+   "answers": [
+    {
+     "name": "linearMapOfTendsto",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "cd8151f8f23d",
+   "form": "prose+names",
+   "query": "equality of natural transformations into a CategoricalPullback",
+   "answers": [
+    {
+     "name": "CategoryTheory.Limits.CategoricalPullback.natTrans_ext",
+     "grade": 3
+    },
+    {
+     "name": "CategoryTheory.Limits.CategoricalPullback.natTrans_ext_iff",
+     "grade": 2
+    }
+   ]
+  },
+  {
    "id": "ced7fea4aaf9",
    "form": "prose",
    "query": "factor two to the number of real places times pi to the number of complex places in convex body volume",
@@ -488,6 +1481,52 @@
     {
      "name": "NumberField.mixedEmbedding.convexBodyLTFactor",
      "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "d2835460ea1a",
+   "form": "prose",
+   "query": "manifold map into product of normed spaces differentiable iff components are",
+   "answers": [
+    {
+     "name": "mdifferentiable_prod_module_iff",
+     "grade": 3
+    },
+    {
+     "name": "mdifferentiableAt_prod_module_iff",
+     "grade": 2
+    },
+    {
+     "name": "mdifferentiableOn_prod_module_iff",
+     "grade": 2
+    },
+    {
+     "name": "mdifferentiable_prod_iff",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "d73938b54e54",
+   "form": "prose",
+   "query": "idempotent operator is self-adjoint exactly when range and kernel are orthogonal",
+   "answers": [
+    {
+     "name": "LinearMap.IsIdempotentElem.isSymmetric_iff_isOrtho_range_ker",
+     "grade": 3
+    },
+    {
+     "name": "ContinuousLinearMap.IsIdempotentElem.TFAE",
+     "grade": 2
+    },
+    {
+     "name": "ContinuousLinearMap.IsIdempotentElem.isSymmetric_iff_orthogonal_range",
+     "grade": 2
+    },
+    {
+     "name": "LinearMap.IsIdempotentElem.isSymmetric_iff_orthogonal_range",
+     "grade": 2
     }
    ]
   },
@@ -529,6 +1568,21 @@
    ]
   },
   {
+   "id": "e0a5eafdef82",
+   "form": "prose+names",
+   "query": "applying CommRingCat.ofHom of a RingHom between CommRing types",
+   "answers": [
+    {
+     "name": "CommRingCat.ofHom_apply",
+     "grade": 3
+    },
+    {
+     "name": "CommRingCat.hom_ofHom",
+     "grade": 2
+    }
+   ]
+  },
+  {
    "id": "e34805b8c8ee",
    "form": "prose",
    "query": "two finite sets have equal cardinality given mutually inverse maps between them that may depend on membership",
@@ -536,6 +1590,62 @@
     {
      "name": "Finset.card_bij'",
      "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "e426d320c146",
+   "form": "prose",
+   "query": "set difference of x with a difference y minus z equals x minus y union the triple intersection",
+   "answers": [
+    {
+     "name": "sdiff_sdiff_right",
+     "grade": 3
+    },
+    {
+     "name": "Set.diff_diff_right",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "e4e8604a2501",
+   "form": "prose+names",
+   "query": "A equals LinearMap.adjoint B iff A x paired with each Module.Basis vector equals x paired with B of it",
+   "answers": [
+    {
+     "name": "LinearMap.eq_adjoint_iff_basis_right",
+     "grade": 3
+    },
+    {
+     "name": "LinearMap.eq_adjoint_iff_basis",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "e4ff47ba5edc",
+   "form": "prose",
+   "query": "an injective function on a nontrivial type has some input whose output differs from any given value",
+   "answers": [
+    {
+     "name": "Function.Injective.exists_ne",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "eacf432277ab",
+   "form": "prose",
+   "query": "when a real power of an extended nonnegative real equals zero",
+   "answers": [
+    {
+     "name": "ENNReal.rpow_eq_zero_iff",
+     "grade": 3
+    },
+    {
+     "name": "ENNReal.rpow_eq_zero_iff_of_pos",
+     "grade": 2
     }
    ]
   },
@@ -555,6 +1665,47 @@
    ]
   },
   {
+   "id": "f2aa9756b56e",
+   "form": "prose+names",
+   "query": "automorphism of a binary biproduct CategoryTheory.Limits.biprod given by the lower triangular matrix with identity diagonal and a morphism r below, built from Biprod.ofComponents",
+   "answers": [
+    {
+     "name": "CategoryTheory.Biprod.unipotentLower",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "f319a5afa454",
+   "form": "prose+names",
+   "query": "convexJoin respects Set.Subset in its left argument over AddCommMonoid",
+   "answers": [
+    {
+     "name": "convexJoin_mono_left",
+     "grade": 3
+    },
+    {
+     "name": "convexJoin_mono",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "f6cf155c365d",
+   "form": "prose+names",
+   "query": "no sequence indexed by naturals is StrictAnti in a well-founded preorder",
+   "answers": [
+    {
+     "name": "not_strictAnti_of_wellFoundedLT",
+     "grade": 3
+    },
+    {
+     "name": "Set.isWF_iff_no_descending_seq",
+     "grade": 2
+    }
+   ]
+  },
+  {
    "id": "f8cbe8cd4a99",
    "form": "prose+names",
    "query": "bicartesian squares in the lattice of SSet.Subcomplex",
@@ -562,6 +1713,21 @@
     {
      "name": "SSet.Subcomplex.BicartSq",
      "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "f94703e1bf18",
+   "form": "prose+names",
+   "query": "Eq.recOn transport along the left inverse equation gives the original value",
+   "answers": [
+    {
+     "name": "Function.LeftInverse.eq_rec_on_eq",
+     "grade": 3
+    },
+    {
+     "name": "Function.LeftInverse.cast_eq",
+     "grade": 2
     }
    ]
   },
@@ -583,6 +1749,32 @@
    "answers": [
     {
      "name": "MeasurableEquiv.funUnique",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "fe3e1b8a942e",
+   "form": "prose",
+   "query": "lifting a family of predicates through a multivariate functor",
+   "answers": [
+    {
+     "name": "MvFunctor.LiftP",
+     "grade": 3
+    },
+    {
+     "name": "MvFunctor.LiftP'",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "fe66165235fa",
+   "form": "prose",
+   "query": "an almost everywhere cover stays one after restricting the measure to a set",
+   "answers": [
+    {
+     "name": "MeasureTheory.AECover.restrict",
      "grade": 3
     }
    ]
@@ -616,18 +1808,55 @@
  ],
  "picked_signature_weight": 1.0,
  "picked_because": "hit@5 is highest at 15/40; hit@20 is tied with 0.5 at 22/40, and hit@5 breaks that tie in favour of 1.0",
- "ref_sweep_fixed": {
-  "name_weight": 5,
-  "doc_weight": 1,
-  "sig_weight": 1.0,
-  "naming": true
- },
- "ref_sweep": [
-  {"ref_weight": 0, "hit@1": 5, "hit@5": 14, "hit@20": 19},
-  {"ref_weight": 0.25, "hit@1": 7, "hit@5": 13, "hit@20": 23},
-  {"ref_weight": 0.5, "hit@1": 6, "hit@5": 14, "hit@20": 22},
-  {"ref_weight": 1.0, "hit@1": 7, "hit@5": 16, "hit@20": 24}
+ "expand_seed": 20261209,
+ "original_size": 40,
+ "added": 80,
+ "pool_after_exclusion": 620,
+ "pool_after_original": 580,
+ "original_ids": [
+  "105aa0d1b455",
+  "1298d80a98ef",
+  "1997f9199aa3",
+  "1a1251c26eaa",
+  "1f53b4a254af",
+  "206c0c54554f",
+  "2882cbdad007",
+  "2914255db9a7",
+  "348d0c99d43f",
+  "384af9b1d457",
+  "42f26fd09d30",
+  "43a4311b3607",
+  "48cb5d531706",
+  "4c0dc62bb2cf",
+  "4d25246fcb54",
+  "4db543cc93f1",
+  "5270808cdea1",
+  "5cfbe831ae43",
+  "629fc7390f90",
+  "6a75e69865d0",
+  "741b3def4ce5",
+  "90082d84921b",
+  "903a2d78b4f3",
+  "97371b600c16",
+  "9b3240e88204",
+  "a451546507d4",
+  "a6f461b56bb7",
+  "afe3e7df3336",
+  "c00814bd6655",
+  "c37633bbe836",
+  "c3d17f5a70bd",
+  "ced7fea4aaf9",
+  "dce35811e34c",
+  "dd948a0f4af9",
+  "e023f75da684",
+  "e34805b8c8ee",
+  "edf3f20bea80",
+  "f8cbe8cd4a99",
+  "fbe2f793b109",
+  "fd195369820f"
  ],
- "picked_ref_weight": 1.0,
- "picked_ref_because": "hit@5 is highest at 16/40 and hit@20 is also highest at 24/40, so the weight is 1.0, equal to the docstring weight. Measured on the four-column index with signature weight held at 1, after declaration names were changed to keep non-ASCII letters. The signature sweep was not re-run. The held-out 20 were not used."
+ "picked_ref_weight": 0.75,
+ "picked_ref_token_cap": 40,
+ "picked_ref_pad": true,
+ "picked_ref_because": "On the 120-row split, maximise MRR subject to hit@1 at least the no-propagation row of the same index. The maximum is weight 0.75 with every non-empty borrowed field padded to 40 tokens: MRR 0.339703, hit@1 30/120, hit@5 48/120, hit@20 81/120. That index with the column off is hit@1 11/120, MRR 0.154929. The held-out 20 were not used."
 }

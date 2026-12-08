@@ -235,7 +235,9 @@ class ShippedIndexTests(unittest.TestCase):
         self.assertEqual(meta["commit"], mathlib_lookup.PIN_COMMIT)
         self.assertEqual(meta["lean_toolchain"], mathlib_lookup.PIN_TOOLCHAIN)
         self.assertEqual(meta["indexed_roots"], "Mathlib")
-        self.assertEqual(meta["ref_weight"], "1.0")
+        self.assertEqual(meta["ref_weight"], "0.75")
+        self.assertEqual(meta["ref_token_cap"], "40")
+        self.assertEqual(meta["ref_pad"], "1")
         conn = sqlite3.connect(SHIPPED)
         try:
             for name in (
@@ -343,6 +345,12 @@ class NamingTests(unittest.TestCase):
 
 
 class ReferencedDocTests(unittest.TestCase):
+    def test_padding_makes_every_borrowed_field_the_same_length(self):
+        text = mathlib_lookup.indexed_ref("one two three", token_cap=5, pad=True)
+        self.assertEqual(text.split(), ["one", "two", "three", "c2fpad", "c2fpad"])
+        short = mathlib_lookup.indexed_ref("alpha beta gamma delta epsilon", token_cap=3, pad=False)
+        self.assertEqual(short.split(), ["alpha", "beta", "gamma"])
+
     def test_empty_docstring_borrows_the_referenced_definition(self):
         decls = [
             {"name": "cmpUsing", "kind": "def", "module": "Mathlib.Data.Ordering.Basic",

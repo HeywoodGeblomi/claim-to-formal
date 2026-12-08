@@ -37,12 +37,16 @@ DOC_WEIGHT = 1.0
 SIG_WEIGHT = 1.0
 # Docstring tokens copied from definitions named in an empty-doc declaration's
 # header, plus the head constant of a section variable the header mentions.
-# Source text only; no synonyms. Chosen on the same dev split after SIG_WEIGHT
-# was frozen, with the signature weight held at 1. Among 0, 0.25, 0.5 and 1,
-# hit@5 was highest at 1 (16/40) and hit@20 was also highest there (24/40), so
-# the weight is 1, equal to the docstring weight. Name weight 5 and docstring
-# weight 1 were not changed. The held-out 20 were not used.
-REF_WEIGHT = 1.0
+# Source text only; no synonyms. On the 120-row dev split the eligible setting
+# with the highest MRR was weight 0.75 with every non-empty borrowed field
+# padded to 40 tokens (MRR 0.339703, hit@1 30/120, baseline hit@1 11/120).
+# The held-out 20 were not used.
+REF_WEIGHT = 0.75
+# Borrowed text kept in the index, in tokens, after the character cut below.
+REF_TOKEN_CAP: int | None = 40
+REF_PAD = True
+REF_CHAR_CAP = 4000
+_PAD_TOKEN = "c2fpad"
 _REF_KINDS = frozenset({"def", "abbrev", "structure", "class", "inductive"})
 _REF_SKIP = frozenset({
     "Prop", "Type", "Sort", "True", "False", "by", "if", "then", "else", "fun", "let",
@@ -120,6 +124,21 @@ def _search_sig(signature: str) -> str:
     return " ".join(tokens)
 
 
+def indexed_ref(text: str, *, token_cap: int | None = None, pad: bool = False) -> str:
+    """Tokens for ``search_ref``. ``token_cap`` bounds document length.
+
+    ``pad`` extends a non-empty field to ``token_cap`` with a token that is not
+    a query word, so every borrowed field has the same length and BM25's ``b``
+    term does not prefer the shorter one. SQLite FTS5 hardcodes ``b = 0.75``.
+    """
+    tokens = [tok for tok in index_text(text or "").split() if len(tok) >= 2 and tok != _PAD_TOKEN]
+    if token_cap is not None:
+        tokens = tokens[:token_cap]
+    if pad and token_cap and tokens and len(tokens) < token_cap:
+        tokens.extend([_PAD_TOKEN] * (token_cap - len(tokens)))
+    return " ".join(tokens)
+
+
 def _shared_prefix(referrer: str, candidate: str) -> int:
     left, right = referrer.split("."), candidate.split(".")
     n = 0
@@ -187,10 +206,11 @@ def attach_referenced_docs(decls: list[dict[str, str]], *, limit: int = 8) -> No
                 take(head)
             if len(pieces) >= limit:
                 break
-        decl["ref_doc"] = " ".join(pieces)[:1500]
+        decl["ref_doc"] = " ".join(pieces)[:REF_CHAR_CAP]
 
 
-def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) -> int:
+def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str], *,
+               ref_token_cap: int | None = None, ref_pad: bool = False) -> int:
     """Write a fresh index. Returns the number of distinct declaration names."""
     best: dict[str, dict[str, str]] = {}
     for decl in decls:
@@ -245,7 +265,8 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
         conn.executemany(
             "INSERT INTO decl_fts(rowid, search_name, search_doc, search_sig, search_ref) VALUES (?, ?, ?, ?, ?)",
             ((i, index_text(d["name"]), _search_doc(d.get("doc") or "", d["module"]),
-              _search_sig(d.get("signature") or ""), _search_sig(d.get("ref_doc") or ""))
+              _search_sig(d.get("signature") or ""),
+              indexed_ref(d.get("ref_doc") or "", token_cap=ref_token_cap, pad=ref_pad))
              for i, d in enumerate(rows, start=1)),
         )
         conn.commit()
@@ -271,7 +292,12 @@ def search(query: str, *, k: int = DEFAULT_K, index_path: str | None = None,
     if not os.path.isfile(path):
         return []
     sig_w = (SIG_WEIGHT if sig_weight is None else sig_weight) if use_signature else 0.0
-    ref_w = (REF_WEIGHT if ref_weight is None else ref_weight) if use_ref else 0.0
+    ref_w = REF_WEIGHT if ref_weight is None else ref_weight
+    # A zero weight turns the column off, including the MATCH, so borrowed tokens
+    # cannot retrieve a row or change the other columns' ranking.
+    if not use_ref or ref_w <= 0:
+        use_ref = False
+        ref_w = 0.0
     columns = ["search_name", "search_doc"]
     if use_signature:
         columns.append("search_sig")

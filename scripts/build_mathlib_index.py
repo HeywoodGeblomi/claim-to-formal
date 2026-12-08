@@ -29,8 +29,8 @@ if ROOT not in sys.path:
 
 from claim_to_formal.mathlib_decls import parse_file  # noqa: E402
 from claim_to_formal.mathlib_lookup import (  # noqa: E402
-    DOC_WEIGHT, NAME_WEIGHT, PIN_COMMIT, PIN_REPO, PIN_ROOTS, PIN_TAG, PIN_TOOLCHAIN, REF_WEIGHT,
-    SIG_WEIGHT, build_index,
+    DOC_WEIGHT, NAME_WEIGHT, PIN_COMMIT, PIN_REPO, PIN_ROOTS, PIN_TAG, PIN_TOOLCHAIN, REF_PAD,
+    REF_TOKEN_CAP, REF_WEIGHT, SIG_WEIGHT, build_index,
 )
 
 # Names read off the v4.35.0 sources while writing the parser. A miss means the
@@ -102,8 +102,10 @@ def main(argv: list[str]) -> int:
         "doc_weight": str(DOC_WEIGHT),
         "signature_weight": str(SIG_WEIGHT),
         "ref_weight": str(REF_WEIGHT),
+        "ref_token_cap": "" if REF_TOKEN_CAP is None else str(REF_TOKEN_CAP),
+        "ref_pad": "1" if REF_PAD else "0",
         "parser": "claim_to_formal.mathlib_decls",
-    })
+    }, ref_token_cap=REF_TOKEN_CAP, ref_pad=REF_PAD)
     print(f"wrote {out} ({count} declarations, {len(files)} files, {errors} file errors)")
     return 0 if errors == 0 else 1
 

@@ -80,12 +80,12 @@ The index has four BM25 columns. Declaration names are weight 5. Docstrings are 
 signature (the statement to the right of the colon, with parameters and `[...]` instance arguments removed)
 is a third column, also weight 1, so binder boilerplate does not outrank a name. A structure or class
 additionally carries the names of the fields declared in its `where` block. `extends` parents are not
-elaborated, so inherited fields are not copied. A fourth column, also weight 1, is used only when a
-declaration's own docstring is empty: it copies docstring text from the definitions named in that
-declaration's header (parameters included) and from the type of a section variable the header mentions.
-The names are resolved from the pinned sources. No synonyms are invented. `cmpUsing_eq_eq` carries the
-docstring of `cmpUsing`. A `yonedaEquiv` lemma in `CategoryTheory.GrothendieckTopology` carries the
-docstrings of `Sheaf` and of `GrothendieckTopology`.
+elaborated, so inherited fields are not copied. A fourth column, weight 0.75, is used only when a declaration's own docstring is empty: it copies
+docstring text from the definitions named in that declaration's header (parameters included) and from
+the type of a section variable the header mentions. The borrowed text is cut to 40 tokens and padded
+to that length. The names are resolved from the pinned sources. No synonyms are invented.
+`cmpUsing_eq_eq` carries the docstring of `cmpUsing`. A `yonedaEquiv` lemma in
+`CategoryTheory.GrothendieckTopology` carries the docstrings of `Sheaf` and of `GrothendieckTopology`.
 
 A small abbreviation table, taken only from Mathlib's naming guide, expands the query before stopwords
 are removed. `multiplication` adds `mul`, `product` adds `prod`, `injective` adds `inj`, and the guide's
