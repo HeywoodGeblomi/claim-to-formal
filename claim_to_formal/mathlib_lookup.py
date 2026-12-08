@@ -12,6 +12,7 @@ term, whether or not a candidate name was found.
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 from typing import Any
 
@@ -28,9 +29,28 @@ PIN_ROOTS = "Mathlib"
 NAME_WEIGHT = 5.0
 DOC_WEIGHT = 1.0
 # Equal to the docstring, not above it. Binders left of the colon and `[...]`
-# instance arguments are stripped before this column is filled, so the weight
-# applies to the statement rather than to repeated typeclass boilerplate.
+# instance arguments are stripped before this column is filled. The value 1.0
+# is the dev-split choice in eval/dev_nl.json: among 0, 0.25, 0.5 and 1, hit@5
+# was highest at 1 (15/40). hit@20 tied with 0.5 at 22/40, and hit@5 broke the
+# tie. Name weight 5 and docstring weight 1 were not changed. The held-out 20
+# were not used.
 SIG_WEIGHT = 1.0
+# Docstring tokens copied from definitions named in an empty-doc declaration's
+# header, plus the head constant of a section variable the header mentions.
+# Source text only; no synonyms. Chosen on the same dev split after SIG_WEIGHT
+# was frozen, with the signature weight held at 1. Among 0, 0.25, 0.5 and 1,
+# hit@5 was highest at 1 (16/40) and hit@20 was also highest there (24/40), so
+# the weight is 1, equal to the docstring weight. Name weight 5 and docstring
+# weight 1 were not changed. The held-out 20 were not used.
+REF_WEIGHT = 1.0
+_REF_KINDS = frozenset({"def", "abbrev", "structure", "class", "inductive"})
+_REF_SKIP = frozenset({
+    "Prop", "Type", "Sort", "True", "False", "by", "if", "then", "else", "fun", "let",
+    "where", "extends", "match", "with", "do", "have", "show", "from", "at", "in",
+})
+_REF_IDENT = re.compile(
+    r"(?:[^\W\d_]|_)(?:[^\W\d_]|[0-9_]|')*(?:\.(?:[^\W\d_]|_)(?:[^\W\d_]|[0-9_]|')*)*"
+)
 DEFAULT_K = 20
 CONCEPT_K = 5
 MAX_K = 50
@@ -100,6 +120,76 @@ def _search_sig(signature: str) -> str:
     return " ".join(tokens)
 
 
+def _shared_prefix(referrer: str, candidate: str) -> int:
+    left, right = referrer.split("."), candidate.split(".")
+    n = 0
+    for a, b in zip(left, right):
+        if a != b:
+            break
+        n += 1
+    return n
+
+
+def attach_referenced_docs(decls: list[dict[str, str]], *, limit: int = 8) -> None:
+    """Fill ``ref_doc`` from docstrings of definitions named in an empty docstring.
+
+    Only ``def``, ``abbrev``, ``structure``, ``class`` and ``inductive`` count.
+    A bare name is used when one such declaration has that final component, or
+    when one of several shares a strictly longer namespace prefix with the
+    referrer. A section variable is followed to the head constant of its type,
+    so ``variable (J : GrothendieckTopology C)`` contributes that structure when
+    the statement mentions ``J``. No synonyms are introduced. Declarations that
+    already have a docstring get an empty ``ref_doc``.
+    """
+    by_name: dict[str, str] = {}
+    by_last: dict[str, list[tuple[str, str]]] = {}
+    for decl in decls:
+        doc = (decl.get("doc") or "").strip()
+        if not doc or decl.get("kind") not in _REF_KINDS:
+            continue
+        by_name[decl["name"]] = doc
+        by_last.setdefault(decl["name"].split(".")[-1], []).append((decl["name"], doc))
+    for decl in decls:
+        if (decl.get("doc") or "").strip():
+            decl["ref_doc"] = ""
+            continue
+        source = decl.get("header") or decl.get("signature") or ""
+        var_types = decl.get("var_types") or {}
+        pieces: list[str] = []
+        seen: set[str] = set()
+
+        def take(ident: str) -> None:
+            if len(pieces) >= limit or ident in _REF_SKIP or ident in seen or ident == decl.get("name"):
+                return
+            doc = by_name.get(ident)
+            resolved = ident
+            if doc is None and "." not in ident:
+                cands = by_last.get(ident) or []
+                if len(cands) == 1:
+                    resolved, doc = cands[0]
+                elif len(cands) > 1:
+                    scored = [(_shared_prefix(decl.get("name") or "", name), name, text) for name, text in cands]
+                    best = max(scored, key=lambda row: row[0])[0]
+                    winners = [row for row in scored if row[0] == best and row[0] > 0]
+                    if len(winners) == 1:
+                        resolved, doc = winners[0][1], winners[0][2]
+            if not doc or resolved in seen:
+                return
+            seen.add(resolved)
+            seen.add(ident)
+            pieces.append(doc)
+
+        for match in _REF_IDENT.finditer(source):
+            ident = match.group(0)
+            take(ident)
+            head = var_types.get(ident.split(".")[0])
+            if head:
+                take(head)
+            if len(pieces) >= limit:
+                break
+        decl["ref_doc"] = " ".join(pieces)[:1500]
+
+
 def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) -> int:
     """Write a fresh index. Returns the number of distinct declaration names."""
     best: dict[str, dict[str, str]] = {}
@@ -124,6 +214,7 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
             prev["signature"] = decl["signature"]
             best[name] = prev
     rows = [best[name] for name in sorted(best)]
+    attach_referenced_docs(rows)
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
@@ -141,7 +232,7 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
         )
         conn.execute(
             "CREATE VIRTUAL TABLE decl_fts USING fts5("
-            "search_name, search_doc, search_sig, content='', tokenize='porter unicode61')"
+            "search_name, search_doc, search_sig, search_ref, content='', tokenize='porter unicode61')"
         )
         meta_rows = dict(meta)
         meta_rows["decl_count"] = str(len(rows))
@@ -152,9 +243,9 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
              for i, d in enumerate(rows, start=1)),
         )
         conn.executemany(
-            "INSERT INTO decl_fts(rowid, search_name, search_doc, search_sig) VALUES (?, ?, ?, ?)",
+            "INSERT INTO decl_fts(rowid, search_name, search_doc, search_sig, search_ref) VALUES (?, ?, ?, ?, ?)",
             ((i, index_text(d["name"]), _search_doc(d.get("doc") or "", d["module"]),
-              _search_sig(d.get("signature") or ""))
+              _search_sig(d.get("signature") or ""), _search_sig(d.get("ref_doc") or ""))
              for i, d in enumerate(rows, start=1)),
         )
         conn.commit()
@@ -165,7 +256,9 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
 
 
 def search(query: str, *, k: int = DEFAULT_K, index_path: str | None = None,
-           use_signature: bool = True, use_naming: bool = True) -> list[dict[str, Any]]:
+           use_signature: bool = True, use_naming: bool = True,
+           sig_weight: float | None = None, ref_weight: float | None = None,
+           use_ref: bool = True) -> list[dict[str, Any]]:
     """Ranked hits. ``score`` is ``-bm25`` so larger is better. Empty if nothing matches.
 
     ``use_signature=False`` and ``use_naming=False`` is the previous index behaviour
@@ -177,22 +270,30 @@ def search(query: str, *, k: int = DEFAULT_K, index_path: str | None = None,
     path = _resolve_path(index_path)
     if not os.path.isfile(path):
         return []
+    sig_w = (SIG_WEIGHT if sig_weight is None else sig_weight) if use_signature else 0.0
+    ref_w = (REF_WEIGHT if ref_weight is None else ref_weight) if use_ref else 0.0
+    columns = ["search_name", "search_doc"]
     if use_signature:
+        columns.append("search_sig")
+    if use_ref:
+        columns.append("search_ref")
+    # An unrestricted MATCH is what the weight sweep measured. A disabled column
+    # is left out of the query as well as given weight 0, so its tokens cannot
+    # retrieve a row on their own.
+    if len(columns) == 4:
         match = " OR ".join('"' + tok + '"' for tok in tokens)
-        weights = (NAME_WEIGHT, DOC_WEIGHT, SIG_WEIGHT)
     else:
-        # Restrict the match to the name and docstring columns. The signature
-        # weight is also zero, so a rebuilt index still reproduces the old ranking.
         match = " OR ".join(
-            f'(search_name : "{tok}" OR search_doc : "{tok}")' for tok in tokens
+            "(" + " OR ".join(f'{col} : "{tok}"' for col in columns) + ")"
+            for tok in tokens
         )
-        weights = (NAME_WEIGHT, DOC_WEIGHT, 0.0)
+    weights = (NAME_WEIGHT, DOC_WEIGHT, sig_w, ref_w)
     conn = sqlite3.connect(path)
     try:
         conn.execute("PRAGMA query_only = ON")
         try:
             found = conn.execute(
-                "SELECT d.name, d.kind, d.module, d.doc, bm25(decl_fts, ?, ?, ?) AS score "
+                "SELECT d.name, d.kind, d.module, d.doc, bm25(decl_fts, ?, ?, ?, ?) AS score "
                 "FROM decl_fts JOIN decl d ON d.id = decl_fts.rowid "
                 "WHERE decl_fts MATCH ? ORDER BY score, d.name LIMIT ?",
                 (*weights, match, k),
@@ -247,7 +348,8 @@ def _empty(status: str, reason: str, meta: dict[str, str] | None, k: int) -> dic
 
 def lookup_claim(claim: str, concepts: list[dict[str, str]] | None = None, *, k: int = DEFAULT_K,
                  index_path: str | None = None, enabled: bool = True,
-                 use_signature: bool = True, use_naming: bool = True) -> dict[str, Any]:
+                 use_signature: bool = True, use_naming: bool = True,
+                 use_ref: bool = True) -> dict[str, Any]:
     """Ranked candidates for a claim, plus a short list per unresolved concept."""
     if k < 1 or k > MAX_K:
         raise ValueError(f"mathlib k must be between 1 and {MAX_K}")
@@ -261,11 +363,12 @@ def lookup_claim(claim: str, concepts: list[dict[str, str]] | None = None, *, k:
             "index-missing",
             "No Mathlib declaration index was found. Unresolved terms stay placeholder axioms.",
             None, k)
-    ranked = search(claim, k=k, index_path=path, use_signature=use_signature, use_naming=use_naming)
+    ranked = search(claim, k=k, index_path=path, use_signature=use_signature,
+                    use_naming=use_naming, use_ref=use_ref)
     by_concept = []
     for concept in concepts:
         hits = search(concept["concept"], k=CONCEPT_K, index_path=path,
-                      use_signature=use_signature, use_naming=use_naming)
+                      use_signature=use_signature, use_naming=use_naming, use_ref=use_ref)
         by_concept.append({"concept": concept["concept"], "kind": concept["kind"], "ranked": hits})
     return {
         "schema": SCHEMA,
@@ -276,6 +379,7 @@ def lookup_claim(claim: str, concepts: list[dict[str, str]] | None = None, *, k:
         "name_weight": NAME_WEIGHT,
         "doc_weight": DOC_WEIGHT,
         "signature_weight": SIG_WEIGHT if use_signature else 0.0,
+        "ref_weight": REF_WEIGHT if use_ref else 0.0,
         "naming": use_naming,
         "k": k,
         "concept_k": CONCEPT_K,
