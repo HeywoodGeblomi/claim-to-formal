@@ -1,6 +1,6 @@
 import unittest
 
-from claim_to_formal import lexicon
+from claim_to_formal import distance, lean_gen, lexicon
 from claim_to_formal.extract import extract
 
 LEX = lexicon.load()
@@ -46,6 +46,32 @@ class ExtractTests(unittest.TestCase):
         self.assertEqual(r["assertions"][0]["status"], "unparsed")
         self.assertEqual(r["coverage"]["unparsed"], 1)
         self.assertTrue(r["low_confidence"])
+
+    def test_unparsed_clause_emits_a_labelled_candidate_stub(self):
+        r = ex("There is at most one blue widget. Every integer n is even.")
+        self.assertEqual([a["status"] for a in r["assertions"]], ["unparsed", "formalized"])
+        candidates = {
+            "status": "unverified",
+            "ranked": [{"rank": 1, "name": "Foo.bar", "score": 1.0, "kind": "theorem", "module": "Mathlib.Foo"}],
+            "by_concept": [],
+            "mathlib": {},
+        }
+        g = lean_gen.generate(r, LEX, candidates=candidates)
+        text = g["text"]
+        self.assertIn("C2F CANDIDATES ONLY (no template matched)", text)
+        self.assertIn("theorem A1_candidates_only", text)
+        self.assertIn("True := by", text)
+        self.assertIn("Foo.bar", text)
+        self.assertEqual(g["theorems"][0]["candidates_only"], True)
+        self.assertNotIn("candidates_only", g["theorems"][1])
+        self.assertEqual(r["assertions"][0]["status"], "unparsed")
+        real, _keys = distance.lexical_formal_set(text, LEX, "Claim")
+        self.assertNotIn("Foo.bar", real)
+        bare = lean_gen.generate(r, LEX)
+        real_bare, _keys = distance.lexical_formal_set(bare["text"], LEX, "Claim")
+        self.assertEqual(real, real_bare)
+        formal = lean_gen.generate(ex("Every integer n is even."), LEX, candidates=candidates)
+        self.assertNotIn("C2F CANDIDATES ONLY", formal["text"])
 
     def test_lexicon_sort_mismatch_falls_back_to_placeholder(self):
         r = ex("Every widget is even.")
