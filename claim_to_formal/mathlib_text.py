@@ -55,15 +55,28 @@ def index_text(text: str) -> str:
     return " ".join(index_tokens(text))
 
 
-def query_tokens(text: str, limit: int = QUERY_TOKEN_LIMIT) -> list[str]:
-    """Distinct content tokens in first-seen order, for an FTS OR query."""
+def query_tokens(text: str, limit: int = QUERY_TOKEN_LIMIT, *, use_naming: bool = True) -> list[str]:
+    """Distinct content tokens in first-seen order, for an FTS OR query.
+
+    Naming-guide phrases are matched on the token stream before stopwords are
+    removed, and their Lean atoms are kept. ``use_naming=False`` is the
+    pre-table query, for comparison.
+    """
+    raw = index_tokens(text)
+    extra: list[str] = []
+    if use_naming:
+        from .naming import expansions_for
+        extra = expansions_for(raw)
     out: list[str] = []
     seen: set[str] = set()
-    for tok in index_tokens(text):
+    for tok in raw:
         if len(tok) < 2 or tok in STOPWORDS or tok in seen:
             continue
         seen.add(tok)
         out.append(tok)
-        if len(out) >= limit:
-            break
-    return out
+    for tok in extra:
+        if len(tok) < 2 or tok in STOPWORDS or tok in seen:
+            continue
+        seen.add(tok)
+        out.append(tok)
+    return out[:limit]

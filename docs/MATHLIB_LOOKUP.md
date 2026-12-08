@@ -71,15 +71,58 @@ SQLite FTS5, tokenizer `porter unicode61`. Each declaration is two fields:
   and camelCase (`hasFDerivAt` → `has`, `f`, `deriv`, `at`).
 * `search_doc`, weight **1**: the docstring (first 1200 characters) plus the
   module path with the leading `Mathlib.` removed.
+* `search_sig`, weight **1** (the same as the docstring, not higher): the
+  type signature. Parameters and instance arguments to the left of the colon
+  are dropped, following the style guide's preference for hypotheses left of
+  the colon, and any remaining `[...]` group is dropped so a repeated
+  typeclass does not amplify a generic word. What remains is the statement.
+  For a `structure` or `class`, the names of the fields written in the `where`
+  block are appended, and an `extends` clause is kept. Inherited fields of the
+  parent are not recovered, because that would require elaboration.
+  `LieRinehartAlgebra.Hom` therefore carries `map_smul_apply'` and `apply_lie'`,
+  which are the fields in its `where` block. `anchor` is a separate definition,
+  not a field of `Hom`, so it is not copied onto the structure.
+
+Name weight 5 and docstring weight 1 are unchanged from the first index.
 
 Accents are stripped before indexing and before the query (`Fréchet` and
 `frechet` meet). Porter stemming is left to FTS5, so `derivatives` and
 `derivative` share a stem. The query is an OR of the distinct content tokens
 of the claim, in first-seen order, capped at 64. Tokens of length 1 and a
 fixed English stopword list (including the FTS operators `AND` / `OR` / `NOT`
-/ `NEAR`) are dropped. Stopwords and the two weights were chosen as ordinary
+/ `NEAR`) are dropped. Stopwords and the weights were chosen as ordinary
 retrieval defaults. They were not fitted to LeanExplore Bench, and not to the
 held-out 20 queries in particular.
+
+### Naming-guide abbreviations
+
+Before stopwords are removed, phrases from Mathlib's naming guide are expanded
+and the Lean name atom is added to the query. The match is query-side: the
+atom is just another query term, so if it occurs in the declaration name it
+scores at weight 5. Expanding on the index instead would duplicate every
+synonym onto every declaration, and would not see a phrase made of stopwords.
+
+The table is `claim_to_formal/naming.py`. Every entry cites:
+
+<https://github.com/leanprover-community/mathlib-landing/blob/a5e3090b50b79cd15ab8074d93b65fdae25f2ec1/community/templates/contribute/naming.md>
+
+(`a5e3090b50b79cd15ab8074d93b65fdae25f2ec1`; the naming page was last edited in
+`37d0a511204d2f96eb88784d1e4e33acfd145cf2` and is unchanged at the pin).
+
+| query phrase | atom added | where the guide says so |
+|---|---|---|
+| bounded exists | `bex` | Logic table, ∃: "`bex` stands for bounded exists" |
+| bounded forall | `ball` | Logic table, ∀: "`ball` stands for bounded forall" |
+| injective | `inj` | Axiomatic descriptions: `inj` (injective) |
+| multiplication | `mul` | Algebra table: `*` is named `mul`, glossed as multiplication on `mul_left_cancel` |
+| product | `prod` | Algebra table: `∏` (`\prod`) is named `prod` |
+
+The same file lists the rest of the symbol dictionary (including `•` named
+`smul`) without an English phrase, because the guide does not give one.
+`cmp`, `dite`, `Comm`, and `Hom` are not defined there as comparison,
+dependent if-then-else, commutative, or morphism, so they are not entries.
+A trailing `s` on the last word of a phrase (`products`) is accepted; nothing
+else is inflected.
 
 The score reported to users is `-bm25(...)`, so a larger score is a stronger
 lexical match. Ties break by fully qualified name, so the order is

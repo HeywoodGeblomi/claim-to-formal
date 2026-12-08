@@ -27,6 +27,10 @@ PIN_ROOTS = "Mathlib"
 # docstring word. Not fitted to a benchmark.
 NAME_WEIGHT = 5.0
 DOC_WEIGHT = 1.0
+# Equal to the docstring, not above it. Binders left of the colon and `[...]`
+# instance arguments are stripped before this column is filled, so the weight
+# applies to the statement rather than to repeated typeclass boilerplate.
+SIG_WEIGHT = 1.0
 DEFAULT_K = 20
 CONCEPT_K = 5
 MAX_K = 50
@@ -91,6 +95,11 @@ def _search_doc(doc: str, module: str) -> str:
     return index_text(f"{(doc or '')[:INDEX_DOC_CHARS]} {mod}")
 
 
+def _search_sig(signature: str) -> str:
+    tokens = [tok for tok in index_text(signature or "").split() if len(tok) >= 2]
+    return " ".join(tokens)
+
+
 def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) -> int:
     """Write a fresh index. Returns the number of distinct declaration names."""
     best: dict[str, dict[str, str]] = {}
@@ -100,10 +109,20 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
         if prev is None:
             best[name] = decl
             continue
+        # Same winner as the previous index (longer docstring, then module name).
+        # A discarded duplicate may still donate a longer signature.
         new_doc = len(decl.get("doc") or "")
         old_doc = len(prev.get("doc") or "")
-        if new_doc > old_doc or (new_doc == old_doc and decl["module"] < prev["module"]):
+        take_new = new_doc > old_doc or (new_doc == old_doc and decl["module"] < prev["module"])
+        if take_new:
+            if len(decl.get("signature") or "") < len(prev.get("signature") or ""):
+                decl = dict(decl)
+                decl["signature"] = prev["signature"]
             best[name] = decl
+        elif len(decl.get("signature") or "") > len(prev.get("signature") or ""):
+            prev = dict(prev)
+            prev["signature"] = decl["signature"]
+            best[name] = prev
     rows = [best[name] for name in sorted(best)]
     parent = os.path.dirname(path)
     if parent:
@@ -122,7 +141,7 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
         )
         conn.execute(
             "CREATE VIRTUAL TABLE decl_fts USING fts5("
-            "search_name, search_doc, content='', tokenize='porter unicode61')"
+            "search_name, search_doc, search_sig, content='', tokenize='porter unicode61')"
         )
         meta_rows = dict(meta)
         meta_rows["decl_count"] = str(len(rows))
@@ -133,8 +152,9 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
              for i, d in enumerate(rows, start=1)),
         )
         conn.executemany(
-            "INSERT INTO decl_fts(rowid, search_name, search_doc) VALUES (?, ?, ?)",
-            ((i, index_text(d["name"]), _search_doc(d.get("doc") or "", d["module"]))
+            "INSERT INTO decl_fts(rowid, search_name, search_doc, search_sig) VALUES (?, ?, ?, ?)",
+            ((i, index_text(d["name"]), _search_doc(d.get("doc") or "", d["module"]),
+              _search_sig(d.get("signature") or ""))
              for i, d in enumerate(rows, start=1)),
         )
         conn.commit()
@@ -144,24 +164,38 @@ def build_index(decls: list[dict[str, str]], path: str, meta: dict[str, str]) ->
     return len(rows)
 
 
-def search(query: str, *, k: int = DEFAULT_K, index_path: str | None = None) -> list[dict[str, Any]]:
-    """Ranked hits. ``score`` is ``-bm25`` so larger is better. Empty if nothing matches."""
-    tokens = query_tokens(query)
+def search(query: str, *, k: int = DEFAULT_K, index_path: str | None = None,
+           use_signature: bool = True, use_naming: bool = True) -> list[dict[str, Any]]:
+    """Ranked hits. ``score`` is ``-bm25`` so larger is better. Empty if nothing matches.
+
+    ``use_signature=False`` and ``use_naming=False`` is the previous index behaviour
+    (name weight 5, docstring weight 1, no statement column, no naming-guide expansion).
+    """
+    tokens = query_tokens(query, use_naming=use_naming)
     if not tokens or k < 1:
         return []
     path = _resolve_path(index_path)
     if not os.path.isfile(path):
         return []
-    match = " OR ".join('"' + tok + '"' for tok in tokens)
+    if use_signature:
+        match = " OR ".join('"' + tok + '"' for tok in tokens)
+        weights = (NAME_WEIGHT, DOC_WEIGHT, SIG_WEIGHT)
+    else:
+        # Restrict the match to the name and docstring columns. The signature
+        # weight is also zero, so a rebuilt index still reproduces the old ranking.
+        match = " OR ".join(
+            f'(search_name : "{tok}" OR search_doc : "{tok}")' for tok in tokens
+        )
+        weights = (NAME_WEIGHT, DOC_WEIGHT, 0.0)
     conn = sqlite3.connect(path)
     try:
         conn.execute("PRAGMA query_only = ON")
         try:
             found = conn.execute(
-                "SELECT d.name, d.kind, d.module, d.doc, bm25(decl_fts, ?, ?) AS score "
+                "SELECT d.name, d.kind, d.module, d.doc, bm25(decl_fts, ?, ?, ?) AS score "
                 "FROM decl_fts JOIN decl d ON d.id = decl_fts.rowid "
                 "WHERE decl_fts MATCH ? ORDER BY score, d.name LIMIT ?",
-                (NAME_WEIGHT, DOC_WEIGHT, match, k),
+                (*weights, match, k),
             ).fetchall()
         except sqlite3.OperationalError:
             return []
@@ -212,7 +246,8 @@ def _empty(status: str, reason: str, meta: dict[str, str] | None, k: int) -> dic
 
 
 def lookup_claim(claim: str, concepts: list[dict[str, str]] | None = None, *, k: int = DEFAULT_K,
-                 index_path: str | None = None, enabled: bool = True) -> dict[str, Any]:
+                 index_path: str | None = None, enabled: bool = True,
+                 use_signature: bool = True, use_naming: bool = True) -> dict[str, Any]:
     """Ranked candidates for a claim, plus a short list per unresolved concept."""
     if k < 1 or k > MAX_K:
         raise ValueError(f"mathlib k must be between 1 and {MAX_K}")
@@ -226,10 +261,11 @@ def lookup_claim(claim: str, concepts: list[dict[str, str]] | None = None, *, k:
             "index-missing",
             "No Mathlib declaration index was found. Unresolved terms stay placeholder axioms.",
             None, k)
-    ranked = search(claim, k=k, index_path=path)
+    ranked = search(claim, k=k, index_path=path, use_signature=use_signature, use_naming=use_naming)
     by_concept = []
     for concept in concepts:
-        hits = search(concept["concept"], k=CONCEPT_K, index_path=path)
+        hits = search(concept["concept"], k=CONCEPT_K, index_path=path,
+                      use_signature=use_signature, use_naming=use_naming)
         by_concept.append({"concept": concept["concept"], "kind": concept["kind"], "ranked": hits})
     return {
         "schema": SCHEMA,
@@ -239,9 +275,11 @@ def lookup_claim(claim: str, concepts: list[dict[str, str]] | None = None, *, k:
         "method": "bm25",
         "name_weight": NAME_WEIGHT,
         "doc_weight": DOC_WEIGHT,
+        "signature_weight": SIG_WEIGHT if use_signature else 0.0,
+        "naming": use_naming,
         "k": k,
         "concept_k": CONCEPT_K,
-        "query_tokens": query_tokens(claim),
+        "query_tokens": query_tokens(claim, use_naming=use_naming),
         "ranked": ranked,
         "by_concept": by_concept,
     }

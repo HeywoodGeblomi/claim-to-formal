@@ -1,6 +1,6 @@
 [project]
 name = "claim-to-formal"
-version = "0.2.0"
+version = "0.3.0"
 description = "Prose claim -> structured extraction -> Lean 4 stub -> proof-distance -> verification note. Deterministic, offline."
 readme = "README.md"
 license = { text = "MIT" }
