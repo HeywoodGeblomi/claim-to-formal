@@ -133,7 +133,9 @@ def _candidate_lines(candidates: dict[str, Any] | None) -> list[str]:
         short = commit[:12]
         lines.append(f"mathlib: {mathlib['tag']} ({short})")
     lines.append("Ranked by BM25 over declaration names and docstrings from the pinned Mathlib source index.")
-    lines.append("Unverified: not elaborated against Mathlib. The theorems below do not use these names.")
+    lines.append("A candidate stays unverified unless `resolution=verified`, which is set only when")
+    lines.append("`#check` of that name succeeds under `C2F_TEST_LEAN=1` on Lean 4.35.0 with Mathlib.")
+    lines.append("The theorems below do not use these names.")
     lines.append("A placeholder axiom remains where the lexicon did not resolve a term.")
     ranked = candidates.get("ranked") or []
     if status == "index-missing":
@@ -144,8 +146,10 @@ def _candidate_lines(candidates: dict[str, Any] | None) -> list[str]:
         for hit in ranked:
             # Declaration names do not contain `-/`; keep the comment well-formed if one ever does.
             name = str(hit["name"]).replace("-/", "- /")
+            resolution = hit.get("resolution") or "unverified"
             lines.append(
-                f"{hit['rank']}. {name}  score={hit['score']:.6f}  kind={hit['kind']}  module={hit['module']}"
+                f"{hit['rank']}. {name}  score={hit['score']:.6f}  kind={hit['kind']}  "
+                f"module={hit['module']}  resolution={resolution}"
             )
     lines.append("-/")
     lines.append("")

@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Score claim-to-formal stubs against a held-out query file.
 
-Same whole-token rules as the original scorer: the Lean file is searched after
-every verbatim copy of the query is removed, so a prose+names query quoted in
-the stub header does not count as a hit. The lookahead is `(?!\\w)`, so a
-following dot still counts: `Foo.Bar` matches inside `Foo.Bar.baz`. hit@k below
-does not; it compares the ranked list's full names.
+The Lean file is searched after every verbatim copy of the query is removed, so
+a prose+names query quoted in the stub header does not count as a hit.
+
+The default exact-FQ boundary is strict: `(?<![\\w.])NAME(?![\\w.])`. A name
+does not match inside a longer dotted name, so `Foo.Bar` does not match
+`Foo.Bar.baz`. The legacy boundary `(?![\\w])`, which still matches that
+prefix, is printed as a secondary count and stored as `gen_fq_legacy`.
+
+hit@k compares the ranked list's full names. That comparison is exact, so it
+already uses the strict boundary.
 
     python scripts/score_heldout.py selected20.json runs_dir
 
@@ -23,8 +28,10 @@ import re
 import sys
 
 
-def has(text: str, name: str) -> bool:
-    return re.search(r"(?<![\w.])" + re.escape(name) + r"(?![\w])", text) is not None
+def has(text: str, name: str, *, legacy: bool = False) -> bool:
+    """Whole-token match. Default is the strict boundary; ``legacy=True`` allows a following dot."""
+    tail = r"(?![\w])" if legacy else r"(?![\w.])"
+    return re.search(r"(?<![\w.])" + re.escape(name) + tail, text) is not None
 
 
 def load_ranked(out_dir: str) -> list[str]:
@@ -61,6 +68,7 @@ def main(argv: list[str]) -> int:
             "expected": expected,
             "grades": [a["grade"] for a in row["answers"]],
             "gen_fq": [a for a in expected if has(gen, a)],
+            "gen_fq_legacy": [a for a in expected if has(gen, a, legacy=True)],
             "gen_final": [a for a in expected if has(gen, a.split(".")[-1])],
             "ranked_top": ranked[:20],
         }
@@ -75,14 +83,16 @@ def main(argv: list[str]) -> int:
         return sum(1 for r in rows if r[key])
 
     print(f"queries {n}")
-    print(f"gen_fq {n_hit('gen_fq')}/{n}")
+    print(f"gen_fq_strict (default) {n_hit('gen_fq')}/{n}")
+    print(f"gen_fq_legacy (secondary, (?![\\w])) {n_hit('gen_fq_legacy')}/{n}")
     print(f"gen_final {n_hit('gen_final')}/{n}")
     for k in (1, 5, 10, 20):
         print(f"hit@{k}_fq {n_hit(f'hit@{k}_fq')}/{n}")
         print(f"hit@{k}_final {n_hit(f'hit@{k}_final')}/{n}")
     for r in rows:
         print(r["n"], r["id"], r["form"],
-              "fq", r["gen_fq"] or "-",
+              "strict", r["gen_fq"] or "-",
+              "legacy", r["gen_fq_legacy"] or "-",
               "final", r["gen_final"] or "-",
               "h1", r["hit@1_fq"] or "-",
               "h5", r["hit@5_fq"] or "-",
