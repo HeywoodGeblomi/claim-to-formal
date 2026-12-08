@@ -46,3 +46,12 @@ class VerifyTests(unittest.TestCase):
             self.assertIn("lean", out["resolution_reason"].lower())
         finally:
             os.environ.pop("C2F_TEST_LEAN", None)
+
+    def test_lean_4_35_error_code_marks_only_that_line(self):
+        log = "\n".join([
+            "Nat.succ_injective : Function.Injective Nat.succ",
+            "Check.lean:4:7: error(lean.unknownIdentifier): Unknown constant `Not.A.Real.Name`",
+            "CategoryTheory.Sheaf : Type",
+        ])
+        self.assertEqual(verify_candidates._failed_lines(log), {4})
+        self.assertIn("unknownIdentifier", verify_candidates._first_error(log))
