@@ -19,6 +19,8 @@ from . import lean_runner
 
 PIN_TOOLCHAIN = "4.35.0"
 _UNKNOWN_MODULE = re.compile(r"unknown module|unknown identifier|unknown constant", re.I)
+# Lean 4.35 prints `error(lean.unknownIdentifier):`, not only `error:`.
+_ERROR_AT = re.compile(r"Check\.lean:(\d+):\d+: error\b")
 
 
 def enabled() -> bool:
@@ -131,17 +133,19 @@ def _check_names(names: list[str], exe: str, *, lake_project: str | None, lean_p
     log = proc.stdout + proc.stderr
     if re.search(r"unknown module", log, re.I):
         return set(), "import Mathlib failed (Mathlib v4.35.0 is not on LEAN_PATH or C2F_LAKE_PROJECT). " + _first_error(log)
-    failed: set[int] = set()
-    for match in re.finditer(r"Check\.lean:(\d+):\d+: error:", log):
-        failed.add(int(match.group(1)))
-    if proc.returncode != 0 and not failed and "error:" in log:
+    failed = _failed_lines(log)
+    if proc.returncode != 0 and not failed and re.search(r"\berror\b", log):
         return set(), _first_error(log)
     ok = {name for line, name in line_of.items() if line not in failed}
     return ok, None
 
 
+def _failed_lines(log: str) -> set[int]:
+    return {int(match.group(1)) for match in _ERROR_AT.finditer(log)}
+
+
 def _first_error(log: str) -> str:
     for line in log.splitlines():
-        if "error:" in line:
+        if re.search(r"\berror\b", line):
             return line.strip()[:300]
     return log.strip()[:300]
