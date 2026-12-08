@@ -3,7 +3,7 @@ import json
 import os
 import unittest
 
-from claim_to_formal.mathlib_lookup import SIG_WEIGHT
+from claim_to_formal.mathlib_lookup import REF_WEIGHT, SIG_WEIGHT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, "eval", "dev_nl.json")
@@ -21,3 +21,7 @@ class DevSplitTests(unittest.TestCase):
         self.assertIn("hit@5", doc["metric"])
         self.assertEqual(doc["picked_signature_weight"], 1.0)
         self.assertEqual(SIG_WEIGHT, doc["picked_signature_weight"])
+        self.assertEqual(doc["picked_ref_weight"], 1.0)
+        self.assertEqual(REF_WEIGHT, doc["picked_ref_weight"])
+        self.assertLessEqual(REF_WEIGHT, 1.0)
+        self.assertEqual(doc["ref_sweep_fixed"]["sig_weight"], 1.0)
