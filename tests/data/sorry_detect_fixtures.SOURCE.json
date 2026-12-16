@@ -1,0 +1,7 @@
+{
+  "repo": "HeywoodGeblomi/sorry-detect",
+  "path": "matrix/fixtures.json",
+  "commit": "c5728451c525b58251fa3d14b34bf5fbcc57b364",
+  "sha256": "1ef5650afe719ba47bddad9e5e10091b8eda7c2a631b44f3fc20ab61b4d53292",
+  "note": "Vendored copy, byte-for-byte. Sorry-detect main at the time of vendoring. matrix/fixtures.json was last changed in d9265d7 (same bytes)."
+}

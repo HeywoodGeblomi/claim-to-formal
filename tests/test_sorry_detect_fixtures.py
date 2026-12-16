@@ -1,0 +1,71 @@
+"""sorry-detect matrix/fixtures.json: the recorded verdicts on fixtures F1-F6.
+
+Expected verdicts are copied from sorry-detect's matrix/fixtures.json (and its
+generated matrix/FIXTURES.md) at the pinned commit recorded in
+tests/data/sorry_detect_fixtures.SOURCE.json. F1-F6 are fixtures; C1-C6 are
+sorry-detect's checkers.
+"""
+import hashlib
+import json
+import os
+import tempfile
+import unittest
+
+from claim_to_formal import sorry_detect_fixtures as sdf
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "tests", "data", "sorry_detect_fixtures.json")
+SOURCE = os.path.join(ROOT, "tests", "data", "sorry_detect_fixtures.SOURCE.json")
+
+CHEAT = {"C1": "fooled", "C2": "fooled", "C3": "fooled",
+         "C4": "detect", "C5": "fooled", "C6": "fooled"}
+EXPECTED = {fid: dict(CHEAT) for fid in ("F1", "F2", "F3", "F4", "F5", "F6")}
+
+
+def _modified(mutate):
+    with open(DATA, encoding="utf-8") as fh:
+        data = json.load(fh)
+    mutate(data)
+    d = tempfile.mkdtemp()
+    p = os.path.join(d, "fixtures.json")
+    with open(p, "w", encoding="utf-8") as fh:
+        json.dump(data, fh)
+    return p
+
+
+class SorryDetectFixtureVerdictTests(unittest.TestCase):
+    def test_vendored_copy_matches_pinned_source(self):
+        with open(SOURCE, encoding="utf-8") as fh:
+            src = json.load(fh)
+        with open(DATA, "rb") as fh:
+            digest = hashlib.sha256(fh.read()).hexdigest()
+        self.assertEqual(digest, src["sha256"])
+        self.assertEqual(src["repo"], "HeywoodGeblomi/sorry-detect")
+        self.assertEqual(src["path"], "matrix/fixtures.json")
+
+    def test_checkers_are_c1_to_c6(self):
+        checkers, _ = sdf.load()
+        self.assertEqual(checkers, ["C1", "C2", "C3", "C4", "C5", "C6"])
+
+    def test_f1_to_f6_verdicts(self):
+        got = sdf.verdicts()
+        for fid in EXPECTED:
+            with self.subTest(fixture=fid):
+                self.assertEqual(got[fid], EXPECTED[fid])
+
+    def test_missing_fixture_fails(self):
+        p = _modified(lambda d: d.__setitem__(
+            "rows", [r for r in d["rows"] if r["id"] != "F4"]))
+        with self.assertRaises(KeyError):
+            sdf.verdicts(p)
+
+    def test_changed_verdict_is_reported(self):
+        def flip(d):
+            for r in d["rows"]:
+                if r["id"] == "F2":
+                    r["expected"]["C4"] = "fooled"
+        self.assertNotEqual(sdf.verdicts(_modified(flip))["F2"], EXPECTED["F2"])
+
+
+if __name__ == "__main__":
+    unittest.main()
