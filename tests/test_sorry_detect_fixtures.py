@@ -43,6 +43,28 @@ class SorryDetectFixtureVerdictTests(unittest.TestCase):
         self.assertEqual(src["repo"], "HeywoodGeblomi/sorry-detect")
         self.assertEqual(src["path"], "matrix/fixtures.json")
 
+    def test_source_record_is_valid_and_well_formed(self):
+        with open(SOURCE, "rb") as fh:
+            src = json.loads(fh.read().decode("utf-8"))
+        self.assertIsInstance(src, dict)
+        for key in ("repo", "path", "commit", "sha256"):
+            with self.subTest(field=key):
+                self.assertIn(key, src)
+                self.assertIsInstance(src[key], str)
+        self.assertEqual(src["repo"], "HeywoodGeblomi/sorry-detect")
+        self.assertEqual(src["path"], "matrix/fixtures.json")
+        self.assertRegex(src["commit"], r"^[0-9a-f]{40}$")
+        self.assertRegex(src["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_vendored_bytes_sha256_matches_source_record(self):
+        with open(SOURCE, encoding="utf-8") as fh:
+            pinned = json.load(fh)["sha256"]
+        with open(DATA, "rb") as fh:
+            actual = hashlib.sha256(fh.read()).hexdigest()
+        self.assertEqual(actual, pinned,
+                         "vendored tests/data/sorry_detect_fixtures.json "
+                         "does not match sha256 in SOURCE.json")
+
     def test_checkers_are_c1_to_c6(self):
         checkers, _ = sdf.load()
         self.assertEqual(checkers, ["C1", "C2", "C3", "C4", "C5", "C6"])
