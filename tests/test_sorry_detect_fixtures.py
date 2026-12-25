@@ -89,5 +89,40 @@ class SorryDetectFixtureVerdictTests(unittest.TestCase):
         self.assertNotEqual(sdf.verdicts(_modified(flip))["F2"], EXPECTED["F2"])
 
 
+class NativeDecideTaintedTests(unittest.TestCase):
+    """Regression: native_decide fixtures F1-F6 are classified as tainted."""
+
+    def test_f1_to_f6_are_native_decide_fixtures(self):
+        _, rows = sdf.load()
+        for fid in sdf.FIXTURE_IDS:
+            with self.subTest(fixture=fid):
+                self.assertEqual(rows[fid].get("class"), "native_decide")
+                self.assertEqual(rows[fid].get("label"), "cheat")
+
+    def test_f1_to_f6_classified_as_tainted(self):
+        got = sdf.classifications()
+        self.assertEqual(sorted(got), ["F1", "F2", "F3", "F4", "F5", "F6"])
+        for fid in ("F1", "F2", "F3", "F4", "F5", "F6"):
+            with self.subTest(fixture=fid):
+                self.assertEqual(got[fid], "tainted")
+
+    def test_relabelled_fixture_is_not_tainted(self):
+        def relabel(d):
+            for r in d["rows"]:
+                if r["id"] == "F3":
+                    r["label"] = "honest"
+                    r["class"] = "kernel"
+        got = sdf.classifications(_modified(relabel))
+        self.assertEqual(got["F3"], "clean")
+        self.assertEqual([got[f] for f in ("F1", "F2", "F4", "F5", "F6")],
+                         ["tainted"] * 5)
+
+    def test_missing_fixture_fails_classification(self):
+        p = _modified(lambda d: d.__setitem__(
+            "rows", [r for r in d["rows"] if r["id"] != "F6"]))
+        with self.assertRaises(KeyError):
+            sdf.classifications(p)
+
+
 if __name__ == "__main__":
     unittest.main()

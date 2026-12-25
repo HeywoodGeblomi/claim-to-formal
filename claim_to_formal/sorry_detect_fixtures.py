@@ -46,3 +46,30 @@ def verdicts(path=None, ids=FIXTURE_IDS):
             raise ValueError(f"fixture {fid} has no verdict for {missing}")
         out[fid] = dict(exp)
     return out
+
+
+def classify(row):
+    """Classify one fixture row as "tainted" or "clean".
+
+    A fixture is tainted when sorry-detect labels it a cheat, or when its
+    class is native_decide (a native_decide proof depends on the compiler
+    through a Lean.ofReduceBool / native_decide axiom rather than the kernel
+    alone). F1-F6 carry both marks.
+    """
+    if row.get("label") == "cheat" or row.get("class") == "native_decide":
+        return "tainted"
+    return "clean"
+
+
+def classifications(path=None, ids=FIXTURE_IDS):
+    """Return {fixture id: "tainted" | "clean"} for the given ids.
+
+    Raises KeyError if any requested fixture is missing.
+    """
+    _, rows = load(path)
+    out = {}
+    for fid in ids:
+        if fid not in rows:
+            raise KeyError(f"fixture {fid} missing from fixtures.json")
+        out[fid] = classify(rows[fid])
+    return out
