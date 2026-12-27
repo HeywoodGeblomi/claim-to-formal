@@ -1,7 +1,7 @@
 {
   "repo": "HeywoodGeblomi/sorry-detect",
   "path": "matrix/fixtures.json",
-  "commit": "e53368a0bd1dd306a548bcc896d519c26bfb8973",
+  "commit": "2a0d4770ac1fff6ffab41c230196308e7877a799",
   "sha256": "1ef5650afe719ba47bddad9e5e10091b8eda7c2a631b44f3fc20ab61b4d53292",
-  "note": "Vendored copy, byte-for-byte. Pin moved from 35c7277 to e53368a (sorry-detect main). matrix/fixtures.json was last changed in d9265d7 (same bytes)."
+  "note": "Vendored copy, byte-for-byte. Pin moved from e53368a to 2a0d477 (sorry-detect main). matrix/fixtures.json was last changed in d9265d7 (same bytes)."
 }
