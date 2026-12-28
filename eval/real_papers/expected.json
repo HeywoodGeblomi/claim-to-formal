@@ -1,0 +1,996 @@
+{
+  "schema": "claim-to-formal/real-paper-results/v1",
+  "method": "LEXICAL PROXY: direct Jaccard distance between lexicon-based sets; Lean was not run",
+  "faithful": false,
+  "dataset_sha256": "4bd29ad26e14793b197e07ed5b7b3c883e8c98504deddc83039d90f5e9dd707b",
+  "summary": {
+    "cases": 10,
+    "clauses": 14,
+    "formalized_clauses": 7,
+    "unparsed_clauses": 7,
+    "placeholders": 79,
+    "mean_stub_strict": 0.756169,
+    "mean_stub_matched": 0.1,
+    "mean_reference_strict": 0.881219,
+    "stub_both_empty": 2,
+    "reference_both_empty": 1
+  },
+  "by_correspondence": {
+    "direct": {
+      "cases": 7,
+      "clauses": 11,
+      "formalized_clauses": 5,
+      "unparsed_clauses": 6,
+      "placeholders": 58,
+      "mean_stub_strict": 0.81504,
+      "mean_stub_matched": 0.142857,
+      "mean_reference_strict": 0.987455,
+      "stub_both_empty": 1,
+      "reference_both_empty": 0
+    },
+    "partial": {
+      "cases": 3,
+      "clauses": 3,
+      "formalized_clauses": 2,
+      "unparsed_clauses": 1,
+      "placeholders": 21,
+      "mean_stub_strict": 0.618803,
+      "mean_stub_matched": 0.0,
+      "mean_reference_strict": 0.633333,
+      "stub_both_empty": 1,
+      "reference_both_empty": 1
+    }
+  },
+  "cases": [
+    {
+      "id": "sun-t1",
+      "arxiv": "2612.39772v1",
+      "locator": "Theorem 1",
+      "correspondence": "direct",
+      "declarations": [
+        "LinAttnTC.D5",
+        "LinAttnTC.D5_delta",
+        "LinAttnTC.D5_normalized"
+      ],
+      "extraction": {
+        "clauses": 2,
+        "formalized": 1,
+        "unparsed": 1
+      },
+      "low_confidence_spans": 2,
+      "placeholders": 9,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 11,
+          "size_formal": 11,
+          "intersection": 11,
+          "union": 11,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 11,
+          "size_formal": 11,
+          "intersection": 2,
+          "union": 20,
+          "symmetric_difference": 18,
+          "jaccard_distance": 0.9
+        }
+      },
+      "stub_both_empty": false,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 11,
+          "size_formal": 1,
+          "intersection": 0,
+          "union": 12,
+          "symmetric_difference": 12,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 11,
+          "size_formal": 1,
+          "intersection": 0,
+          "union": 12,
+          "symmetric_difference": 12,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [
+          "And",
+          "Exists"
+        ],
+        "only_in_reference": [
+          "Nat"
+        ],
+        "prose_placeholders": [
+          "NN",
+          "Transformer",
+          "TransformerAnd",
+          "computedByByBy",
+          "deltaRule",
+          "linearAttention",
+          "normalized",
+          "oneLayer",
+          "vanilla"
+        ]
+      },
+      "mathlib_top5": [
+        "Nat.Partrec.recursiveIn",
+        "RecursiveIn.partrec_of_const",
+        "Mathlib.Tactic.AtomM.Recurse.Config.zetaDelta",
+        "partrec_iff_forall_recursiveIn_singleton",
+        "Partrec.recursiveIn"
+      ]
+    },
+    {
+      "id": "sun-t2",
+      "arxiv": "2612.39772v1",
+      "locator": "Theorem 2",
+      "correspondence": "direct",
+      "declarations": [
+        "LinAttnTC.D6",
+        "LinAttnTC.D6_delta",
+        "LinAttnTC.D6_normalized"
+      ],
+      "extraction": {
+        "clauses": 1,
+        "formalized": 1,
+        "unparsed": 0
+      },
+      "low_confidence_spans": 1,
+      "placeholders": 25,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 26,
+          "size_formal": 26,
+          "intersection": 26,
+          "union": 26,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 26,
+          "size_formal": 26,
+          "intersection": 1,
+          "union": 51,
+          "symmetric_difference": 50,
+          "jaccard_distance": 0.980392
+        }
+      },
+      "stub_both_empty": false,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 26,
+          "size_formal": 6,
+          "intersection": 1,
+          "union": 31,
+          "symmetric_difference": 30,
+          "jaccard_distance": 0.967742
+        },
+        "placeholders_strict": {
+          "size_prose": 26,
+          "size_formal": 6,
+          "intersection": 1,
+          "union": 31,
+          "symmetric_difference": 30,
+          "jaccard_distance": 0.967742
+        },
+        "shared": [
+          "Not"
+        ],
+        "only_in_prose": [],
+        "only_in_reference": [
+          "And",
+          "Eq",
+          "Exists",
+          "Nat",
+          "OfNat.ofNat"
+        ],
+        "prose_placeholders": [
+          "OfTFromBosAnStop",
+          "TransformerTOfThatType",
+          "a",
+          "and_",
+          "bos",
+          "computable",
+          "convention",
+          "decoding",
+          "for_",
+          "greedy",
+          "head",
+          "is_",
+          "n",
+          "of_",
+          "oneLayer",
+          "set_",
+          "such",
+          "that",
+          "the",
+          "there",
+          "three",
+          "tokens",
+          "types",
+          "which",
+          "with_"
+        ]
+      },
+      "mathlib_top5": [
+        "Computability.Encoding",
+        "Computable.decode",
+        "Equiv.Perm.IsThreeCycle.cycleType",
+        "Computability.Encoding.decode",
+        "Computability.decode_encodeBool"
+      ]
+    },
+    {
+      "id": "sun-t3",
+      "arxiv": "2612.39772v1",
+      "locator": "Theorem 3",
+      "correspondence": "direct",
+      "declarations": [
+        "Minsky.minskyUniversality"
+      ],
+      "extraction": {
+        "clauses": 2,
+        "formalized": 1,
+        "unparsed": 1
+      },
+      "low_confidence_spans": 2,
+      "placeholders": 3,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 4,
+          "size_formal": 4,
+          "intersection": 4,
+          "union": 4,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 4,
+          "size_formal": 4,
+          "intersection": 1,
+          "union": 7,
+          "symmetric_difference": 6,
+          "jaccard_distance": 0.857143
+        }
+      },
+      "stub_both_empty": false,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 4,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 4,
+          "symmetric_difference": 4,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 4,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 4,
+          "symmetric_difference": 4,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [
+          "Exists"
+        ],
+        "only_in_reference": [],
+        "prose_placeholders": [
+          "CounterMachine",
+          "NN",
+          "computedBy"
+        ]
+      },
+      "mathlib_top5": [
+        "Nat.Partrec.recursiveIn",
+        "RecursiveIn.partrec_of_const",
+        "partrec_iff_forall_recursiveIn_singleton",
+        "Partrec.recursiveIn",
+        "RecursiveIn.partrec_of_oracle"
+      ]
+    },
+    {
+      "id": "sun-p1",
+      "arxiv": "2612.39772v1",
+      "locator": "Proposition 1",
+      "correspondence": "direct",
+      "declarations": [
+        "LinAttnTC.Statements.D2"
+      ],
+      "extraction": {
+        "clauses": 2,
+        "formalized": 1,
+        "unparsed": 1
+      },
+      "low_confidence_spans": 4,
+      "placeholders": 6,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 5,
+          "size_formal": 5,
+          "intersection": 5,
+          "union": 5,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 5,
+          "size_formal": 5,
+          "intersection": 0,
+          "union": 10,
+          "symmetric_difference": 10,
+          "jaccard_distance": 1.0
+        }
+      },
+      "stub_both_empty": false,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 5,
+          "size_formal": 2,
+          "intersection": 0,
+          "union": 7,
+          "symmetric_difference": 7,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 5,
+          "size_formal": 2,
+          "intersection": 0,
+          "union": 7,
+          "symmetric_difference": 7,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [],
+        "only_in_reference": [
+          "Eq",
+          "Exists"
+        ],
+        "prose_placeholders": [
+          "AcceptanceCriterionOnState",
+          "It",
+          "reachOnlyFinitelyManyState",
+          "stringItAcceptsFormARegularLanguage",
+          "token"
+        ]
+      },
+      "mathlib_top5": [
+        "DFA",
+        "DFA.accepts",
+        "NFA.accepts",
+        "accepts",
+        "NFA.accepts_eq_acceptsFrom_start"
+      ]
+    },
+    {
+      "id": "wei-t12",
+      "arxiv": "2601.19848v2",
+      "locator": "Theorem 12",
+      "correspondence": "direct",
+      "declarations": [
+        "QWE.weight3_characterization",
+        "QWE.weight3_rate"
+      ],
+      "extraction": {
+        "clauses": 2,
+        "formalized": 0,
+        "unparsed": 2
+      },
+      "low_confidence_spans": 2,
+      "placeholders": 0,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 1,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 1,
+          "symmetric_difference": 1,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 1,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 1,
+          "symmetric_difference": 1,
+          "jaccard_distance": 1.0
+        }
+      },
+      "stub_both_empty": false,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 1,
+          "size_formal": 6,
+          "intersection": 0,
+          "union": 7,
+          "symmetric_difference": 7,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 1,
+          "size_formal": 6,
+          "intersection": 0,
+          "union": 7,
+          "symmetric_difference": 7,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [
+          "Exists"
+        ],
+        "only_in_reference": [
+          "And",
+          "Eq",
+          "LE.le",
+          "Nat",
+          "OfNat.ofNat",
+          "Rat"
+        ],
+        "prose_placeholders": []
+      },
+      "mathlib_top5": [
+        "Turing.ToPartrec.Code.exists_code",
+        "Turing.ToPartrec.Code.exists_code.comp",
+        "Nat.Partrec.Code.exists_code",
+        "Equiv.Perm.exists_mem_stabilizer_smul_eq",
+        "Equiv.Perm.exists_mem_stabilizer_isThreeCycle"
+      ]
+    },
+    {
+      "id": "wei-l13",
+      "arxiv": "2601.19848v2",
+      "locator": "Lemma 13",
+      "correspondence": "direct",
+      "declarations": [
+        "QWE.weight3_distance_le_two"
+      ],
+      "extraction": {
+        "clauses": 1,
+        "formalized": 1,
+        "unparsed": 0
+      },
+      "low_confidence_spans": 15,
+      "placeholders": 15,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 16,
+          "size_formal": 16,
+          "intersection": 16,
+          "union": 16,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 16,
+          "size_formal": 16,
+          "intersection": 1,
+          "union": 31,
+          "symmetric_difference": 30,
+          "jaccard_distance": 0.967742
+        }
+      },
+      "stub_both_empty": false,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 16,
+          "size_formal": 3,
+          "intersection": 1,
+          "union": 18,
+          "symmetric_difference": 17,
+          "jaccard_distance": 0.944444
+        },
+        "placeholders_strict": {
+          "size_prose": 16,
+          "size_formal": 3,
+          "intersection": 1,
+          "union": 18,
+          "symmetric_difference": 17,
+          "jaccard_distance": 0.944444
+        },
+        "shared": [
+          "OfNat.ofNat"
+        ],
+        "only_in_prose": [],
+        "only_in_reference": [
+          "LE.le",
+          "Nat"
+        ],
+        "prose_placeholders": [
+          "ACarrier",
+          "AtCarrier",
+          "CodeCarrier",
+          "DCarrier",
+          "GeneratingCarrier",
+          "HasCarrier",
+          "KCarrier",
+          "MostCarrier",
+          "OfCarrier",
+          "SetCarrier",
+          "StabilizerCarrier",
+          "WeightCarrier",
+          "WithCarrier",
+          "greaterThanOrEqualTo",
+          "lessThanOrEqualTo"
+        ]
+      },
+      "mathlib_top5": [
+        "MulAction.mem_stabilizer_set",
+        "MulAction.mem_stabilizer_set'",
+        "MulAction.mem_stabilizer_set_iff_smul_set_subset",
+        "MulAction.mem_stabilizer_set_iff_subset_smul_set",
+        "MulAction.smul_set_stabilizer_subset"
+      ]
+    },
+    {
+      "id": "wei-l17",
+      "arxiv": "2601.19848v2",
+      "locator": "Lemma 17",
+      "correspondence": "partial",
+      "declarations": [
+        "QWE.lemma17_arith"
+      ],
+      "extraction": {
+        "clauses": 1,
+        "formalized": 1,
+        "unparsed": 0
+      },
+      "low_confidence_spans": 6,
+      "placeholders": 6,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 7,
+          "size_formal": 7,
+          "intersection": 7,
+          "union": 7,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 7,
+          "size_formal": 7,
+          "intersection": 1,
+          "union": 13,
+          "symmetric_difference": 12,
+          "jaccard_distance": 0.923077
+        }
+      },
+      "stub_both_empty": false,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 7,
+          "size_formal": 4,
+          "intersection": 1,
+          "union": 10,
+          "symmetric_difference": 9,
+          "jaccard_distance": 0.9
+        },
+        "placeholders_strict": {
+          "size_prose": 7,
+          "size_formal": 4,
+          "intersection": 1,
+          "union": 10,
+          "symmetric_difference": 9,
+          "jaccard_distance": 0.9
+        },
+        "shared": [
+          "OfNat.ofNat"
+        ],
+        "only_in_prose": [],
+        "only_in_reference": [
+          "Eq",
+          "LE.le",
+          "Nat"
+        ],
+        "prose_placeholders": [
+          "CoreCarrier",
+          "KCarrier",
+          "N0Carrier",
+          "SatisfiesCarrier",
+          "TheCarrier",
+          "greaterThanOrEqualTo"
+        ]
+      },
+      "mathlib_top5": [
+        "UniformSpace.Core.mkOfBasis",
+        "Ideal.Filtration.Stable.exists_pow_smul_eq_of_ge",
+        "Ideal.Filtration.Stable.bounded_difference",
+        "Ideal.Filtration.stable_iff_exists_pow_smul_eq_of_ge",
+        "ENat.le_natCast_iff"
+      ]
+    },
+    {
+      "id": "wei-l18",
+      "arxiv": "2601.19848v2",
+      "locator": "Lemma 18",
+      "correspondence": "direct",
+      "declarations": [
+        "QWE.Code412.exists_412_weight3"
+      ],
+      "extraction": {
+        "clauses": 1,
+        "formalized": 0,
+        "unparsed": 1
+      },
+      "low_confidence_spans": 1,
+      "placeholders": 0,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 0,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 0,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 0,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 0,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        }
+      },
+      "stub_both_empty": true,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 0,
+          "size_formal": 2,
+          "intersection": 0,
+          "union": 2,
+          "symmetric_difference": 2,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 0,
+          "size_formal": 2,
+          "intersection": 0,
+          "union": 2,
+          "symmetric_difference": 2,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [],
+        "only_in_reference": [
+          "Exists",
+          "OfNat.ofNat"
+        ],
+        "prose_placeholders": []
+      },
+      "mathlib_top5": [
+        "Set.exists_lower_bound_image",
+        "Nat.fermatNumber_two",
+        "Real.totallyBounded_ball",
+        "Filter.IsBoundedUnder.isBigO_one",
+        "Asymptotics.bound_of_isBigO_nat_atTop"
+      ]
+    },
+    {
+      "id": "markov-shi-abstract",
+      "arxiv": "quant-ph/0511069v7",
+      "locator": "Abstract",
+      "correspondence": "partial",
+      "declarations": [
+        "PvsBQP.TreewidthUniform.treewidth_in_uniformP"
+      ],
+      "extraction": {
+        "clauses": 1,
+        "formalized": 0,
+        "unparsed": 1
+      },
+      "low_confidence_spans": 2,
+      "placeholders": 0,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 0,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 0,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 0,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 0,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        }
+      },
+      "stub_both_empty": true,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 0,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 0,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 0,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 0,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "shared": [],
+        "only_in_prose": [],
+        "only_in_reference": [],
+        "prose_placeholders": []
+      },
+      "mathlib_top5": [
+        "SimpleGraph.Walk.IsCircuit.map",
+        "SimpleGraph.Walk.IsCircuit.rotate",
+        "SimpleGraph.Walk.IsCircuit.transfer",
+        "SimpleGraph.Walk.isCircuit_reverse",
+        "SimpleGraph.Walk.isCircuit_transfer"
+      ]
+    },
+    {
+      "id": "aaronson-gottesman-abstract",
+      "arxiv": "quant-ph/0406196v5",
+      "locator": "Abstract",
+      "correspondence": "partial",
+      "declarations": [
+        "PvsBQP.CliffordUniform.toffoliFree_in_uniformP"
+      ],
+      "extraction": {
+        "clauses": 1,
+        "formalized": 1,
+        "unparsed": 0
+      },
+      "low_confidence_spans": 1,
+      "placeholders": 15,
+      "stub": {
+        "placeholders_matched": {
+          "size_prose": 16,
+          "size_formal": 16,
+          "intersection": 16,
+          "union": 16,
+          "symmetric_difference": 0,
+          "jaccard_distance": 0.0
+        },
+        "placeholders_strict": {
+          "size_prose": 16,
+          "size_formal": 16,
+          "intersection": 2,
+          "union": 30,
+          "symmetric_difference": 28,
+          "jaccard_distance": 0.933333
+        }
+      },
+      "stub_both_empty": false,
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 16,
+          "size_formal": 2,
+          "intersection": 0,
+          "union": 18,
+          "symmetric_difference": 18,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 16,
+          "size_formal": 2,
+          "intersection": 0,
+          "union": 18,
+          "symmetric_difference": 18,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [
+          "And",
+          "Exists"
+        ],
+        "only_in_reference": [
+          "Eq",
+          "OfNat.ofNat"
+        ],
+        "prose_placeholders": [
+          "Computer",
+          "Efficiently",
+          "and_",
+          "be",
+          "can",
+          "classical",
+          "cnot",
+          "gates",
+          "hadamard",
+          "phase",
+          "quantumCircuitConsistingSolelyOf",
+          "simulated",
+          "that",
+          "x"
+        ]
+      },
+      "mathlib_top5": [
+        "Complex.HadamardThreeLines.scale",
+        "Matrix.PosDef.hadamard",
+        "MulAction.orbitEquivQuotientStabilizer",
+        "MulAction.orbitProdStabilizerEquivGroup",
+        "Matrix.PosSemidef.hadamard"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "claim_case": "sun-t1",
+      "reference_case": "wei-l13",
+      "paired_strict": 1.0,
+      "cross_paired_strict": 1.0,
+      "comparison": "tie",
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 11,
+          "size_formal": 3,
+          "intersection": 0,
+          "union": 14,
+          "symmetric_difference": 14,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 11,
+          "size_formal": 3,
+          "intersection": 0,
+          "union": 14,
+          "symmetric_difference": 14,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [
+          "And",
+          "Exists"
+        ],
+        "only_in_reference": [
+          "LE.le",
+          "Nat",
+          "OfNat.ofNat"
+        ],
+        "prose_placeholders": [
+          "NN",
+          "Transformer",
+          "TransformerAnd",
+          "computedByByBy",
+          "deltaRule",
+          "linearAttention",
+          "normalized",
+          "oneLayer",
+          "vanilla"
+        ]
+      }
+    },
+    {
+      "claim_case": "sun-t2",
+      "reference_case": "sun-t3",
+      "paired_strict": 0.967742,
+      "cross_paired_strict": 1.0,
+      "comparison": "paired lower",
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 26,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 26,
+          "symmetric_difference": 26,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 26,
+          "size_formal": 0,
+          "intersection": 0,
+          "union": 26,
+          "symmetric_difference": 26,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [
+          "Not"
+        ],
+        "only_in_reference": [],
+        "prose_placeholders": [
+          "OfTFromBosAnStop",
+          "TransformerTOfThatType",
+          "a",
+          "and_",
+          "bos",
+          "computable",
+          "convention",
+          "decoding",
+          "for_",
+          "greedy",
+          "head",
+          "is_",
+          "n",
+          "of_",
+          "oneLayer",
+          "set_",
+          "such",
+          "that",
+          "the",
+          "there",
+          "three",
+          "tokens",
+          "types",
+          "which",
+          "with_"
+        ]
+      }
+    },
+    {
+      "claim_case": "wei-t12",
+      "reference_case": "sun-t1",
+      "paired_strict": 1.0,
+      "cross_paired_strict": 1.0,
+      "comparison": "tie",
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 1,
+          "size_formal": 1,
+          "intersection": 0,
+          "union": 2,
+          "symmetric_difference": 2,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 1,
+          "size_formal": 1,
+          "intersection": 0,
+          "union": 2,
+          "symmetric_difference": 2,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [
+          "Exists"
+        ],
+        "only_in_reference": [
+          "Nat"
+        ],
+        "prose_placeholders": []
+      }
+    },
+    {
+      "claim_case": "wei-l18",
+      "reference_case": "sun-t2",
+      "paired_strict": 1.0,
+      "cross_paired_strict": 1.0,
+      "comparison": "tie",
+      "reference": {
+        "placeholders_matched": {
+          "size_prose": 0,
+          "size_formal": 6,
+          "intersection": 0,
+          "union": 6,
+          "symmetric_difference": 6,
+          "jaccard_distance": 1.0
+        },
+        "placeholders_strict": {
+          "size_prose": 0,
+          "size_formal": 6,
+          "intersection": 0,
+          "union": 6,
+          "symmetric_difference": 6,
+          "jaccard_distance": 1.0
+        },
+        "shared": [],
+        "only_in_prose": [],
+        "only_in_reference": [
+          "And",
+          "Eq",
+          "Exists",
+          "Nat",
+          "Not",
+          "OfNat.ofNat"
+        ],
+        "prose_placeholders": []
+      }
+    }
+  ]
+}
