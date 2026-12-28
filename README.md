@@ -166,6 +166,54 @@ and what the number is not: [`docs/DISTANCE.md`](docs/DISTANCE.md).
 * `VERIFICATION.md`: sections *The claim*, *At a glance*, *What got formalized*, *Not formalized*, *What is still `sorry` or
   a placeholder*, *Distance*, *What a human must check*.
 
+## Real-paper benchmark
+
+Ten excerpts from four arXiv papers are paired with 15 pinned Lean 4 declarations (7 direct and 3 partial
+correspondences). See [eval/real_papers/README.md](eval/real_papers/README.md) for sources and scoring.
+
+```
+python scripts/benchmark_real_papers.py
+```
+
+The run is offline and uses the default lexicon with Lean disabled. **Every distance below is a lexical proxy**,
+not a Lean-elaborated proof distance. "Reference strict" compares the prose with the actual reference declarations.
+
+LEXICAL PROXY - not the proof-distance-lean measurement. Lower distance = more shared named constants.
+
+| Case | Correspondence | Formalized clauses | Placeholders | Stub strict | Stub matched | Reference strict |
+|---|---|---:|---:|---:|---:|---:|
+| sun-t1 | direct | 1/2 | 9 | 0.900000 | 0.000000 | 1.000000 |
+| sun-t2 | direct | 1/1 | 25 | 0.980392 | 0.000000 | 0.967742 |
+| sun-t3 | direct | 1/2 | 3 | 0.857143 | 0.000000 | 1.000000 |
+| sun-p1 | direct | 1/2 | 6 | 1.000000 | 0.000000 | 1.000000 |
+| wei-t12 | direct | 0/2 | 0 | 1.000000 | 1.000000 | 1.000000 |
+| wei-l13 | direct | 1/1 | 15 | 0.967742 | 0.000000 | 0.944444 |
+| wei-l17 | partial | 1/1 | 6 | 0.923077 | 0.000000 | 0.900000 |
+| wei-l18 | direct | 0/1 | 0 | 0.000000 † | 0.000000 † | 1.000000 |
+| markov-shi-abstract | partial | 0/1 | 0 | 0.000000 † | 0.000000 † | 0.000000 † |
+| aaronson-gottesman-abstract | partial | 1/1 | 15 | 0.933333 | 0.000000 | 1.000000 |
+| **All 10 (mean distances)** | | 7/14 | 79 | 0.756169 | 0.100000 | 0.881219 |
+
+† Both dependency sets are empty; the Jaccard convention gives 0. This is not a successful formalization.
+
+| Cross-paired control | Paired reference strict | Cross-paired reference strict | Result |
+|---|---:|---:|---|
+| sun-t1 → wei-l13 | 1.000000 | 1.000000 | tie |
+| sun-t2 → sun-t3 | 0.967742 | 1.000000 | paired lower |
+| wei-t12 → sun-t1 | 1.000000 | 1.000000 | tie |
+| wei-l18 → sun-t2 | 1.000000 | 1.000000 | tie |
+
+The default parser formalized 7 of 14 clauses and produced 79 placeholders. This small, hand-selected set shows
+the limits of the default lexicon: three of four cross-paired controls tie, so the distance does not reliably
+identify the corresponding declaration.
+
+## sorry-detect fixtures
+
+`tests/data/sorry_detect_fixtures.json` is a byte-for-byte copy of `matrix/fixtures.json` from
+[sorry-detect v0.1.2](https://github.com/HeywoodGeblomi/sorry-detect/tree/80a287772f996eef961200c33584f560fc0dbf55)
+(`80a287772f996eef961200c33584f560fc0dbf55`). The file is unchanged from the previous pin, `2a0d477`.
+See `tests/data/sorry_detect_fixtures.SOURCE.json`.
+
 ## Limitations (read these)
 
 * **Not a theorem prover and not a semantic checker.** Every theorem is `sorry`. A Lean stub that elaborates says the

@@ -65,6 +65,14 @@ class SorryDetectFixtureVerdictTests(unittest.TestCase):
                          "vendored tests/data/sorry_detect_fixtures.json "
                          "does not match sha256 in SOURCE.json")
 
+    def test_source_record_points_to_v0_1_2(self):
+        with open(SOURCE, encoding="utf-8") as fh:
+            src = json.load(fh)
+        self.assertEqual(src["tag"], "v0.1.2")
+        self.assertEqual(src["commit"], "80a287772f996eef961200c33584f560fc0dbf55")
+        self.assertEqual(src["previous_commit"], "2a0d4770ac1fff6ffab41c230196308e7877a799")
+        self.assertEqual(src["sha256"], "1ef5650afe719ba47bddad9e5e10091b8eda7c2a631b44f3fc20ab61b4d53292")
+
     def test_checkers_are_c1_to_c6(self):
         checkers, _ = sdf.load()
         self.assertEqual(checkers, ["C1", "C2", "C3", "C4", "C5", "C6"])

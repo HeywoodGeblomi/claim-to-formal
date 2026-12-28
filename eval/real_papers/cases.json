@@ -1,0 +1,371 @@
+{
+  "schema": "claim-to-formal/real-paper-benchmark/v1",
+  "papers": {
+    "sun": {
+      "arxiv": "2612.39772v1",
+      "title": "Linear-Attention Transformers Are Turing Complete: A Machine-Checked Proof in Lean 4",
+      "authors": [
+        "Shaotong Sun"
+      ],
+      "url": "https://arxiv.org/abs/2612.39772v1",
+      "pdf_url": "https://arxiv.org/pdf/2612.39772v1",
+      "pdf_sha256": "45edfb44104dcfe1967baeeac7ded8ff17e54a14da230a7dfc60a104b8151a05"
+    },
+    "wei": {
+      "arxiv": "2601.19848v2",
+      "title": "Theory of low-weight quantum codes",
+      "authors": [
+        "Fuchuan Wei",
+        "Zhengyi Han",
+        "Austin Yubo He",
+        "Zimu Li",
+        "Zi-Wen Liu"
+      ],
+      "url": "https://arxiv.org/abs/2601.19848v2",
+      "pdf_url": "https://arxiv.org/pdf/2601.19848v2",
+      "pdf_sha256": "e4a0964780ffca00434f6da628b5cfb284da051861027478ff8ba63d5c9b9047"
+    },
+    "markov": {
+      "arxiv": "quant-ph/0511069v7",
+      "title": "Simulating quantum computation by contracting tensor networks",
+      "authors": [
+        "Igor L. Markov",
+        "Yaoyun Shi"
+      ],
+      "url": "https://arxiv.org/abs/quant-ph/0511069v7"
+    },
+    "aaronson": {
+      "arxiv": "quant-ph/0406196v5",
+      "title": "Improved Simulation of Stabilizer Circuits",
+      "authors": [
+        "Scott Aaronson",
+        "Daniel Gottesman"
+      ],
+      "url": "https://arxiv.org/abs/quant-ph/0406196v5"
+    }
+  },
+  "cases": [
+    {
+      "id": "sun-t1",
+      "paper": "sun",
+      "locator": "Theorem 1",
+      "pdf_page": 8,
+      "claim": "Every partial recursive function f : N ⇀ N is computed by a one-layer vanilla linear-attention transformer, by a one-layer delta-rule transformer, and by a one-layer normalized linear-attention transformer.",
+      "claim_sha256": "8a93c959a32bfdefc14361297ffc41bff691eeb1654b9462e89145247da7b88c",
+      "declarations": [
+        {
+          "name": "LinAttnTC.D5",
+          "repo": "sauceeeeage/linearTransformer_turingCompleteness",
+          "commit": "59270549521095d01fa71e21f858f9300bc19fa6",
+          "path": "Minsky/Unconditional.lean",
+          "line": 23,
+          "url": "https://github.com/sauceeeeage/linearTransformer_turingCompleteness/blob/59270549521095d01fa71e21f858f9300bc19fa6/Minsky/Unconditional.lean#L23",
+          "file_sha256": "39b77b74f36209030262af8bff3d564f853d13ec01fe1fbf2913b4a256877e5e",
+          "git_blob": "69619d2f8199716acefa78067c51e815c2331382",
+          "signature": "theorem D5 (f : ℕ →. ℕ) (hf : Nat.Partrec f) : LinAttnComputable f",
+          "signature_sha256": "31a8727c895ced1b85fb8270345c5a4bdde46b42ebad73b3231e46ed369e75e2"
+        },
+        {
+          "name": "LinAttnTC.D5_delta",
+          "repo": "sauceeeeage/linearTransformer_turingCompleteness",
+          "commit": "59270549521095d01fa71e21f858f9300bc19fa6",
+          "path": "Minsky/Unconditional.lean",
+          "line": 27,
+          "url": "https://github.com/sauceeeeage/linearTransformer_turingCompleteness/blob/59270549521095d01fa71e21f858f9300bc19fa6/Minsky/Unconditional.lean#L27",
+          "file_sha256": "39b77b74f36209030262af8bff3d564f853d13ec01fe1fbf2913b4a256877e5e",
+          "git_blob": "69619d2f8199716acefa78067c51e815c2331382",
+          "signature": "theorem D5_delta (f : ℕ →. ℕ) (hf : Nat.Partrec f) : DeltaComputable f",
+          "signature_sha256": "796b353b19a0fc62168584609ccbf72e869257523972aae3da27df081d1574f3"
+        },
+        {
+          "name": "LinAttnTC.D5_normalized",
+          "repo": "sauceeeeage/linearTransformer_turingCompleteness",
+          "commit": "59270549521095d01fa71e21f858f9300bc19fa6",
+          "path": "Minsky/Unconditional.lean",
+          "line": 31,
+          "url": "https://github.com/sauceeeeage/linearTransformer_turingCompleteness/blob/59270549521095d01fa71e21f858f9300bc19fa6/Minsky/Unconditional.lean#L31",
+          "file_sha256": "39b77b74f36209030262af8bff3d564f853d13ec01fe1fbf2913b4a256877e5e",
+          "git_blob": "69619d2f8199716acefa78067c51e815c2331382",
+          "signature": "theorem D5_normalized (f : ℕ →. ℕ) (hf : Nat.Partrec f) : NormAttnComputable f",
+          "signature_sha256": "cfe09e85401e695603b54c843b8794de51a433ae96d287b0d3205a353c1ce4dc"
+        }
+      ],
+      "correspondence": "direct",
+      "note": "The paper names all three declarations in the Theorem 1 heading. Each covers one attention type."
+    },
+    {
+      "id": "sun-t2",
+      "paper": "sun",
+      "locator": "Theorem 2",
+      "pdf_page": 8,
+      "claim": "For each of the three head types there is a one-layer transformer T of that type, with a decoding convention and tokens bos, a, such that the set of n for which greedy decoding of T from bos an stops is not computable.",
+      "claim_sha256": "f434752a165e6ba048e9d8473b772f28a2e974d22afe9bc03c1eb231ca2d9d0d",
+      "declarations": [
+        {
+          "name": "LinAttnTC.D6",
+          "repo": "sauceeeeage/linearTransformer_turingCompleteness",
+          "commit": "59270549521095d01fa71e21f858f9300bc19fa6",
+          "path": "Minsky/Unconditional.lean",
+          "line": 36,
+          "url": "https://github.com/sauceeeeage/linearTransformer_turingCompleteness/blob/59270549521095d01fa71e21f858f9300bc19fa6/Minsky/Unconditional.lean#L36",
+          "file_sha256": "39b77b74f36209030262af8bff3d564f853d13ec01fe1fbf2913b4a256877e5e",
+          "git_blob": "69619d2f8199716acefa78067c51e815c2331382",
+          "signature": "theorem D6 :\n    ∃ (V D H K Vd Hid : Type) (_ : FinEnum V) (_ : Fintype D) (_ : Fintype H) (_ : Fintype K)\n      (_ : DecidableEq K) (_ : Fintype Vd) (_ : Fintype Hid)\n      (T : Transformer V D H K Vd Hid) (stop isOut : V → Bool) (bos a : V),\n      T.IsVanilla ∧ T.layers.length = 1 ∧\n        ¬ ComputablePred fun n : ℕ =>\n          ((T.toRecLM stop isOut).run bos (List.replicate n a)).Dom",
+          "signature_sha256": "e240b288435693f29aedf360f36daf4da8df6ac9121fc979c9bb96c220513795"
+        },
+        {
+          "name": "LinAttnTC.D6_delta",
+          "repo": "sauceeeeage/linearTransformer_turingCompleteness",
+          "commit": "59270549521095d01fa71e21f858f9300bc19fa6",
+          "path": "Minsky/Unconditional.lean",
+          "line": 46,
+          "url": "https://github.com/sauceeeeage/linearTransformer_turingCompleteness/blob/59270549521095d01fa71e21f858f9300bc19fa6/Minsky/Unconditional.lean#L46",
+          "file_sha256": "39b77b74f36209030262af8bff3d564f853d13ec01fe1fbf2913b4a256877e5e",
+          "git_blob": "69619d2f8199716acefa78067c51e815c2331382",
+          "signature": "theorem D6_delta :\n    ∃ (V D H K Vd Hid : Type) (_ : FinEnum V) (_ : Fintype D) (_ : Fintype H) (_ : Fintype K)\n      (_ : DecidableEq K) (_ : Fintype Vd) (_ : Fintype Hid)\n      (T : Transformer V D H K Vd Hid) (stop isOut : V → Bool) (bos a : V),\n      T.IsDelta ∧ T.layers.length = 1 ∧\n        ¬ ComputablePred fun n : ℕ =>\n          ((T.toRecLM stop isOut).run bos (List.replicate n a)).Dom",
+          "signature_sha256": "dc5803faa77163719b3ea06d7afcb8237d10aee89d907eea7ad9e7e943af26dc"
+        },
+        {
+          "name": "LinAttnTC.D6_normalized",
+          "repo": "sauceeeeage/linearTransformer_turingCompleteness",
+          "commit": "59270549521095d01fa71e21f858f9300bc19fa6",
+          "path": "Minsky/Unconditional.lean",
+          "line": 56,
+          "url": "https://github.com/sauceeeeage/linearTransformer_turingCompleteness/blob/59270549521095d01fa71e21f858f9300bc19fa6/Minsky/Unconditional.lean#L56",
+          "file_sha256": "39b77b74f36209030262af8bff3d564f853d13ec01fe1fbf2913b4a256877e5e",
+          "git_blob": "69619d2f8199716acefa78067c51e815c2331382",
+          "signature": "theorem D6_normalized :\n    ∃ (V D H K Vd Hid : Type) (_ : FinEnum V) (_ : Fintype D) (_ : Fintype H) (_ : Fintype K)\n      (_ : DecidableEq K) (_ : Fintype Vd) (_ : Fintype Hid)\n      (T : Transformer V D H K Vd Hid) (stop isOut : V → Bool) (bos a : V),\n      T.IsNormalized ∧ T.layers.length = 1 ∧\n        ¬ ComputablePred fun n : ℕ =>\n          ((T.toRecLM stop isOut).run bos (List.replicate n a)).Dom",
+          "signature_sha256": "2115689e1f4aa3c08b484bdb3c6ee66bedcb0ef60db40cc8b6b6ea42f418d7dd"
+        }
+      ],
+      "correspondence": "direct",
+      "note": "The paper names all three declarations in the Theorem 2 heading. The PDF text extraction renders the superscript in the unary prompt as 'an'."
+    },
+    {
+      "id": "sun-t3",
+      "paper": "sun",
+      "locator": "Theorem 3",
+      "pdf_page": 8,
+      "claim": "Every partial recursive function f : N ⇀ N is computed by some counter machine.",
+      "claim_sha256": "0c31abc94e74d65833a2b7309c85270da7d69a8fe017197faa4925d639770145",
+      "declarations": [
+        {
+          "name": "Minsky.minskyUniversality",
+          "repo": "sauceeeeage/linearTransformer_turingCompleteness",
+          "commit": "59270549521095d01fa71e21f858f9300bc19fa6",
+          "path": "Minsky/Universality.lean",
+          "line": 152,
+          "url": "https://github.com/sauceeeeage/linearTransformer_turingCompleteness/blob/59270549521095d01fa71e21f858f9300bc19fa6/Minsky/Universality.lean#L152",
+          "file_sha256": "5893e3a971d3d8887131eba370c8e7739dbe2782ca493055a198c2d6a6f64cc7",
+          "git_blob": "42937ee653c7b3d6e526c0ee1a88852fb86e57bb",
+          "signature": "theorem minskyUniversality : MinskyUniversality",
+          "signature_sha256": "f30eedf8b1907615985b322064cde3d5b3c2fda0e9e3820efc4606d7cff1205a"
+        }
+      ],
+      "correspondence": "direct",
+      "note": "The paper names Minsky.minskyUniversality in the Theorem 3 heading."
+    },
+    {
+      "id": "sun-p1",
+      "paper": "sun",
+      "locator": "Proposition 1",
+      "pdf_page": 8,
+      "claim": "Let a model read one token at a time from a fixed start state. If it reaches only finitely many states, then for any acceptance criterion on states, the token strings it accepts form a regular language.",
+      "claim_sha256": "78a3a00da4602a3560ff0f7e5d27f503295d5fa07c45fa1596b4fdebec2768e0",
+      "declarations": [
+        {
+          "name": "LinAttnTC.Statements.D2",
+          "repo": "sauceeeeage/linearTransformer_turingCompleteness",
+          "commit": "59270549521095d01fa71e21f858f9300bc19fa6",
+          "path": "LinAttnTC/Statements.lean",
+          "line": 123,
+          "url": "https://github.com/sauceeeeage/linearTransformer_turingCompleteness/blob/59270549521095d01fa71e21f858f9300bc19fa6/LinAttnTC/Statements.lean#L123",
+          "file_sha256": "4603e8dfb316d05687b9ccd883ad5d77c67dddd835638545ee66d84e921eabb7",
+          "git_blob": "d98b50cd89bb17cdec430aea3de42b8f382d5d29",
+          "signature": "theorem D2 {V : Type} (M : RecLM V) (s₀ : M.State)\n    (hfin : {s : M.State | ∃ w : List V, M.feedAll s₀ w = s}.Finite) (acc : M.State → Prop) :\n    Language.IsRegular {w : List V | acc (M.feedAll s₀ w)}",
+          "signature_sha256": "86eec7362b1c19c81943d8be7a6fe1442a273681d0f7c51b58ee280e13c4d4fc"
+        }
+      ],
+      "correspondence": "direct",
+      "note": "The paper labels this proposition D2; the stored declaration is the restatement in LinAttnTC/Statements.lean."
+    },
+    {
+      "id": "wei-t12",
+      "paper": "wei",
+      "locator": "Theorem 12",
+      "pdf_page": 14,
+      "claim": "Suppose k ≥ 1 and d ≥ 2. If there exists an [[n, k, d; 3]] stabilizer code, then d = 2 and k/n ≤ 1/4.",
+      "claim_sha256": "077cecbd2bd358e8bb4b9493185fff71b767ee76143babb70837f595d6ab775a",
+      "declarations": [
+        {
+          "name": "QWE.weight3_characterization",
+          "repo": "HeywoodGeblomi/qwe-lean",
+          "commit": "591e4dc61cce764a11eb866788e2aad355b6e2e7",
+          "path": "QWE/Weight3.lean",
+          "line": 69,
+          "url": "https://github.com/HeywoodGeblomi/qwe-lean/blob/591e4dc61cce764a11eb866788e2aad355b6e2e7/QWE/Weight3.lean#L69",
+          "file_sha256": "7e492fcaba90fbf1aa3c832af0b636fed1ff1027151e692ecafd118059d81e5f",
+          "git_blob": "596d19b915cc839e1d008d4f1860a9108f531310",
+          "signature": "theorem weight3_characterization (C : StabilizerCodeWithDistance n k d)\n    (hk : 1 ≤ k) (hd : 2 ≤ d) (hw : HasGeneratorsOfWeightLE C.toStabilizerGroup 3) :\n    d = 2 ∧ 4 * k ≤ n",
+          "signature_sha256": "172cfe689728b4c01adcb1f65436e08f3ff25e54733f1ff3ab7109d2efe17b03",
+          "context": "variable {n k d : ℕ}"
+        },
+        {
+          "name": "QWE.weight3_rate",
+          "repo": "HeywoodGeblomi/qwe-lean",
+          "commit": "591e4dc61cce764a11eb866788e2aad355b6e2e7",
+          "path": "QWE/Weight3.lean",
+          "line": 75,
+          "url": "https://github.com/HeywoodGeblomi/qwe-lean/blob/591e4dc61cce764a11eb866788e2aad355b6e2e7/QWE/Weight3.lean#L75",
+          "file_sha256": "7e492fcaba90fbf1aa3c832af0b636fed1ff1027151e692ecafd118059d81e5f",
+          "git_blob": "596d19b915cc839e1d008d4f1860a9108f531310",
+          "signature": "theorem weight3_rate (C : StabilizerCodeWithDistance n k d)\n    (hk : 1 ≤ k) (hd : 2 ≤ d) (hw : HasGeneratorsOfWeightLE C.toStabilizerGroup 3) :\n    (k : ℚ) / n ≤ 1 / 4",
+          "signature_sha256": "fd6b5ef7075e8ca4f5bcee948edcbd971bb90c6fb5dd99a6fae5a81e1ff043a4",
+          "context": "variable {n k d : ℕ}"
+        }
+      ],
+      "correspondence": "direct",
+      "note": "The first declaration states d = 2 and the equivalent integer rate bound 4k ≤ n; the second states the rational rate bound."
+    },
+    {
+      "id": "wei-l13",
+      "paper": "wei",
+      "locator": "Lemma 13",
+      "pdf_page": 14,
+      "claim": "If a stabilizer code with k ≥ 1 has a generating set of weight at most 3, then d ≤ 2.",
+      "claim_sha256": "fde27c7b04a06f13ab57fb9ea8f3fd1cc131eb1cabd180cfe6384e5e97bb2750",
+      "declarations": [
+        {
+          "name": "QWE.weight3_distance_le_two",
+          "repo": "HeywoodGeblomi/qwe-lean",
+          "commit": "591e4dc61cce764a11eb866788e2aad355b6e2e7",
+          "path": "QWE/Weight3.lean",
+          "line": 63,
+          "url": "https://github.com/HeywoodGeblomi/qwe-lean/blob/591e4dc61cce764a11eb866788e2aad355b6e2e7/QWE/Weight3.lean#L63",
+          "file_sha256": "7e492fcaba90fbf1aa3c832af0b636fed1ff1027151e692ecafd118059d81e5f",
+          "git_blob": "596d19b915cc839e1d008d4f1860a9108f531310",
+          "signature": "theorem weight3_distance_le_two (C : StabilizerCodeWithDistance n k d)\n    (hk : 1 ≤ k) (hw : HasGeneratorsOfWeightLE C.toStabilizerGroup 3) : d ≤ 2",
+          "signature_sha256": "a64778da6ba25d9344a3c68b87bebb23fc34e00c3fdc12ef8e730475170d3554",
+          "context": "variable {n k d : ℕ}"
+        }
+      ],
+      "correspondence": "direct",
+      "note": "The Lean docstring identifies this declaration as Lemma 13."
+    },
+    {
+      "id": "wei-l17",
+      "paper": "wei",
+      "locator": "Lemma 17",
+      "pdf_page": 16,
+      "claim": "The core satisfies n0 ≥ 4k.",
+      "claim_sha256": "c18924ff57b8abc0b8139545189c44f8b36450adc612f1ca40bc5ac41c796b19",
+      "declarations": [
+        {
+          "name": "QWE.lemma17_arith",
+          "repo": "HeywoodGeblomi/qwe-lean",
+          "commit": "591e4dc61cce764a11eb866788e2aad355b6e2e7",
+          "path": "QWE/Weight3.lean",
+          "line": 32,
+          "url": "https://github.com/HeywoodGeblomi/qwe-lean/blob/591e4dc61cce764a11eb866788e2aad355b6e2e7/QWE/Weight3.lean#L32",
+          "file_sha256": "7e492fcaba90fbf1aa3c832af0b636fed1ff1027151e692ecafd118059d81e5f",
+          "git_blob": "596d19b915cc839e1d008d4f1860a9108f531310",
+          "signature": "theorem lemma17_arith (a b k n₀ E H : ℕ)\n    (hm : a + b + k = n₀)\n    (hE : 2 * a + 3 * b = 2 * n₀ + E)\n    (hbH : b ≤ H) (hHE : H ≤ 3 * E) :\n    4 * k ≤ n₀",
+          "signature_sha256": "b1aa0f0d1e23b6a4130bcd63784392ebf72c6f823f398de73ea9d278ed5e66b4",
+          "context": "variable {n k d : ℕ}"
+        }
+      ],
+      "correspondence": "partial",
+      "note": "The Lean declaration is only the arithmetic core of Lemma 17 and takes the incidence-counting relations as hypotheses. The PDF text extraction renders the subscript as n0."
+    },
+    {
+      "id": "wei-l18",
+      "paper": "wei",
+      "locator": "Lemma 18",
+      "pdf_page": 17,
+      "claim": "The rate bound in Lemma 17 is attainable.",
+      "claim_sha256": "ec62c7a313bfdcd00d07e2e793a12d2828f4e602f8bbd26d3cb3905a3a4bbcc7",
+      "declarations": [
+        {
+          "name": "QWE.Code412.exists_412_weight3",
+          "repo": "HeywoodGeblomi/qwe-lean",
+          "commit": "591e4dc61cce764a11eb866788e2aad355b6e2e7",
+          "path": "QWE/Examples/Code412.lean",
+          "line": 63,
+          "url": "https://github.com/HeywoodGeblomi/qwe-lean/blob/591e4dc61cce764a11eb866788e2aad355b6e2e7/QWE/Examples/Code412.lean#L63",
+          "file_sha256": "b96c7c6dab9703d31e241e7c6c9fab452b62dfe5d87599dbe0de30ee698c43d4",
+          "git_blob": "d3404d001243c210cd69012601526af0a9df18dc",
+          "signature": "theorem exists_412_weight3 :\n    ∃ C : StabilizerCodeWithDistance 4 1 2, HasGeneratorsOfWeightLE C.toStabilizerGroup 3",
+          "signature_sha256": "a2c3b28782f6a7ae2197ff6520662df76137bdcd513b0f490601d2593b5e8449"
+        }
+      ],
+      "correspondence": "direct",
+      "note": "The declaration exhibits the [[4, 1, 2; 3]] code used in the paper's proof of Lemma 18."
+    },
+    {
+      "id": "markov-shi-abstract",
+      "paper": "markov",
+      "locator": "Abstract",
+      "pdf_page": null,
+      "claim": "We prove that a quantum circuit with $T$ gates whose underlying graph has treewidth $d$ can be simulated deterministically in $T^{O(1)}\\exp[O(d)]$ time, which, in particular, is polynomial in $T$ if $d=O(\\log T)$.",
+      "claim_sha256": "04a79477dafd9b8cfb994bb73e04dea29f5d43ced54b76786528c0d9de81f96a",
+      "declarations": [
+        {
+          "name": "PvsBQP.TreewidthUniform.treewidth_in_uniformP",
+          "repo": "HeywoodGeblomi/p-equals-bqp",
+          "commit": "9d1f795b26b92653764e41c2e4667cd115a0313c",
+          "path": "TreewidthUniform.lean",
+          "line": 14263,
+          "url": "https://github.com/HeywoodGeblomi/p-equals-bqp/blob/9d1f795b26b92653764e41c2e4667cd115a0313c/TreewidthUniform.lean#L14263",
+          "file_sha256": "e95cf073317c390e6dcf76e4fe5a8dc69c08b994dfb98a952eecbc21d49573fe",
+          "git_blob": "49dbfb51d6d405f2035ca3bdf500f92bc2a9afb5",
+          "signature": "theorem treewidth_in_uniformP {L : Language} {f : QuantumFamily}\n    (hU : PUniformQuantum f)\n    (hAnc : PolyBounded (fun n => (f n).ancillas))\n    (hGates : PolyBounded (fun n => (f n).gates.length))\n    (hDec : DecidesQuantum f L)\n    (hLog : LogTreewidth f) :\n    UniformP L",
+          "signature_sha256": "b05b870b844aa131755702fa81208ddc532fbf9b2f30be6370afd1dac959a40a"
+        }
+      ],
+      "correspondence": "partial",
+      "note": "Related result only: the Lean theorem concerns decision languages of P-uniform polynomial-size LogTreewidth families. It does not state the paper's graph-treewidth bound or its runtime expression."
+    },
+    {
+      "id": "aaronson-gottesman-abstract",
+      "paper": "aaronson",
+      "locator": "Abstract",
+      "pdf_page": null,
+      "claim": "The Gottesman-Knill theorem says that a stabilizer circuit -- that is, a quantum circuit consisting solely of CNOT, Hadamard, and phase gates -- can be simulated efficiently on a classical computer.",
+      "claim_sha256": "29bc1eca70c8cd757a0b9d848144807710f2d0f8c1f23e59c161cf246e293ec3",
+      "declarations": [
+        {
+          "name": "PvsBQP.CliffordUniform.toffoliFree_in_uniformP",
+          "repo": "HeywoodGeblomi/p-equals-bqp",
+          "commit": "9d1f795b26b92653764e41c2e4667cd115a0313c",
+          "path": "CliffordUniform.lean",
+          "line": 806,
+          "url": "https://github.com/HeywoodGeblomi/p-equals-bqp/blob/9d1f795b26b92653764e41c2e4667cd115a0313c/CliffordUniform.lean#L806",
+          "file_sha256": "ad1d21c6788bf298769764d15ee3f2a20feaab276d1cd93cb6eecc2a0b9e377d",
+          "git_blob": "9d46fe95226ed3160ceb07c36c74984528d03a2b",
+          "signature": "theorem toffoliFree_in_uniformP {L : Language} {f : QuantumFamily}\n    (hU : PUniformQuantum f)\n    (hAnc : PolyBounded (fun n => (f n).ancillas))\n    (hGates : PolyBounded (fun n => (f n).gates.length))\n    (hDec : DecidesQuantum f L)\n    (hT : ∀ n, toffoliCount (f n).gates = 0) :\n    UniformP L",
+          "signature_sha256": "9837f46d7fdb84d09a8686e5bede9b58efffef376a865c81d54a3a3fad0ca717"
+        }
+      ],
+      "correspondence": "partial",
+      "note": "Related result only: the Lean theorem concerns decision languages of P-uniform polynomial-size Toffoli-free {X, CNOT, H} families, not the paper's full set of stabilizer circuits."
+    }
+  ],
+  "controls": [
+    {
+      "claim_case": "sun-t1",
+      "reference_case": "wei-l13"
+    },
+    {
+      "claim_case": "sun-t2",
+      "reference_case": "sun-t3"
+    },
+    {
+      "claim_case": "wei-t12",
+      "reference_case": "sun-t1"
+    },
+    {
+      "claim_case": "wei-l18",
+      "reference_case": "sun-t2"
+    }
+  ]
+}
